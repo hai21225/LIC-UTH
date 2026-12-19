@@ -6,9 +6,8 @@ const iso=(d=0,start=new Date())=>{
 const dateText=s=>s.split('-').reverse().join('/')
 const nextOpen=()=>new Date(iso(1)+'T12:00').getDay()?iso(1):iso(2)
 const initial=()=>({loans:[{id:27286,due:iso(6)},{id:27280,due:iso(12)}],saved:[],holds:[],rooms:[],messages:[]})
-let route,id,p,offset=0,slide=1,lastSearch='',state=initial(),timer
+let route,id,p,offset=0,slide=1,state=initial(),timer
 try{const previous=JSON.parse(localStorage.getItem(storageKey));if(previous)state=previous}catch{}
-try{lastSearch=sessionStorage.getItem('uth-last-search')||''}catch{}
 function toast(text){
  $('#toast').textContent=text
  clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3400)
@@ -33,10 +32,6 @@ function render(keepScroll=false){
  ;[route,id]=path.split('/')
  id=id===undefined?null:(/^\d+$/.test(id)?Number(id):id)
  p=new URLSearchParams(query)
- if(['tra-cuu','thu-vien-so','sach-moi'].includes(route)){
-  lastSearch=raw
-  try{sessionStorage.setItem('uth-last-search',raw)}catch{}
- }
  $('#modal').close()
  document.body.classList.remove('expanded')
  $('#header').innerHTML=header()
@@ -57,12 +52,14 @@ function confirmAction(title,description,action,label){
  dialog(title,`<p>${description}</p><div class="buttons">${btn(action,label)}${btn('close','Quay lại','outline')}</div>`)
 }
 function advanced(){
- const selected=$('.categories [aria-pressed="true"]')?.dataset.op.split(':')[1]||p.get('type')||0
  const values=new FormData($('#search'))
- dialog('Tìm kiếm nâng cao',`<form class="form" id="advanced">${input('q','Từ khóa',values.get('q'),'autofocus maxlength="150"')}<div class="pair">${choice('field',fields,values.get('field'),'Tìm theo')}${choice('type',types,selected,'Loại tài liệu')}</div>${choice('campus',locations,p.get('campus'),'Điểm nhận (mẫu)')}<div class="pair">${choice('subject',subjects,p.get('subject'),'Chủ đề')}${input('year','Năm xuất bản',p.get('year'),'type="number" min="1800" max="2100"')}</div><button class="primary">${ic('Search')} Tìm kiếm</button></form>`)
+ dialog('Tìm kiếm nâng cao',`<form class="form" id="advanced">${input('q','Từ khóa',values.get('q'),'autofocus maxlength="150"')}<div class="pair">${choice('field',fields,values.get('field'),'Tìm theo')}${choice('type',types,values.get('type')||p.get('type'),'Loại tài liệu')}</div>${choice('campus',locations,p.get('campus'),'Điểm nhận (mẫu)')}<div class="pair">${choice('subject',subjects,p.get('subject'),'Chủ đề')}${input('year','Năm xuất bản',p.get('year'),'type="number" min="1800" max="2100"')}</div><button class="primary">${ic('Search')} Tìm kiếm</button></form>`)
 }
 function updateSlots(){
  const form=$('#booking'), data=new FormData(form),date=data.get('date'),c=+data.get('campus'),day=new Date(date+'T12:00').getDay()
+ const photo=$('#room-photo')
+ photo.alt='Phòng đọc tại cơ sở '+campuses[c].name
+ if(photo.getAttribute('src')!=='assets/cs'+(c+1)+'.jpg')photo.src='assets/cs'+(c+1)+'.jpg'
  const end=campuses[c][day===6?'sat':'end']
  const slots=['08:00','10:00','13:00','15:00','17:00'].filter(t=>day&&end&&parseInt(t)+2<=parseInt(end))
  let available=false
@@ -84,6 +81,17 @@ function mobile(on){
  document.body.classList.toggle('expanded',on)
  $('.mobile').setAttribute('aria-expanded',on)
  $('.mobile').innerHTML=ic(on?'X':'Menu',26)
+ $('.mobile').setAttribute('aria-label',on?'Đóng menu':'Menu')
+ if(on)$('#nav button, #nav a').focus()
+ else{
+  closeMenus()
+  if(innerWidth<=1023)$('.mobile').focus()
+  else $('.brand').focus()
+ }
+}
+function selectCategory(n){
+ document.querySelectorAll('.categories button').forEach((el,i)=>el.setAttribute('aria-pressed',i===n))
+ $('#search input[type=search]').placeholder=['Tên sách, tác giả…','Tên sách, mã sách…','Tên tài liệu số…','Tên luận văn…','Tên tạp chí…'][n]
 }
 function finish(message,to){
  const ok=persist()
@@ -98,7 +106,8 @@ document.addEventListener('click',e=>{
  if(document.body.classList.contains('expanded')&&!target.closest('#nav,.mobile'))mobile(false)
  document.querySelectorAll('.picker[open]').forEach(el=>{if(!el.contains(target))el.open=false})
  if(target.closest('.skip')){e.preventDefault();$('#main').focus();return}
- if(target.closest('a')?.hash===location.hash){e.preventDefault();render();return}
+ const anchor=target.closest('a[href^="#/"]')
+ if(anchor && anchor.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();render();return}
  if(!op)return
  switch(op){
  case 'top':
@@ -108,23 +117,22 @@ document.addEventListener('click',e=>{
  case 'filters':control.setAttribute('aria-expanded',$('#filters').classList.toggle('visible'));break
  case 'mobile':mobile(!document.body.classList.contains('expanded'));break
  case 'menu':control.setAttribute('aria-expanded',group.classList.toggle('open'));break
- case 'choose':{
-  const picker=control.closest('details'),hidden=picker.querySelector('input')
+ case 'type':case 'choose':{
+  const option=op==='type'?$('#search .choice:first-child [data-op="choose:'+n+'"]'):control
+  const picker=option.closest('details'),hidden=picker.querySelector('input')
   hidden.value=n
   picker.open=false
-  picker.querySelector('summary').firstChild.textContent=control.textContent
-  picker.querySelector('summary').setAttribute('aria-label',picker.querySelector('summary').getAttribute('aria-label').split(':')[0]+': '+control.textContent)
+  picker.querySelector('summary').firstChild.textContent=option.textContent
+  picker.querySelector('summary').setAttribute('aria-label',picker.querySelector('summary').getAttribute('aria-label').split(':')[0]+': '+option.textContent)
   picker.querySelector('.chosen')?.classList.remove('chosen')
-  control.classList.add('chosen')
-  picker.querySelector('summary').focus()
+  option.classList.add('chosen')
+  if(op==='choose')picker.querySelector('summary').focus()
+  if(hidden.name==='type'&&!route)selectCategory(n)
   if(hidden.name==='sort')go(withParams(route,{sort:n}))
   if(hidden.name==='year'&&['tin-tuc','thong-bao'].includes(route))go(withParams(route,{year:n?control.textContent:''}))
   if($('#booking'))updateSlots()
   break
  }
- case 'type':
-  document.querySelectorAll('.categories button').forEach(el=>el.setAttribute('aria-pressed',control===el))
-  $('#search input[type=search]').placeholder=['Tên sách, tác giả…','Tên sách, mã sách…','Tên tài liệu số…','Tên luận văn…','Tên tạp chí…'][n];break
  case 'advanced':advanced();break
  case 'close':$('#modal').close();break
  case 'prev':case 'next':
@@ -136,7 +144,9 @@ document.addEventListener('click',e=>{
  case 'save':{
   const added=!state.saved.includes(n)
   if(added)state.saved.unshift(n);else state.saved=state.saved.filter(i=>i!==n)
-  finish(added?'Đã thêm vào tài liệu đã lưu':'Đã bỏ lưu tài liệu');break
+  finish(added?'Đã thêm vào tài liệu đã lưu':'Đã bỏ lưu tài liệu')
+  $('[data-op="save:'+n+'"]').focus({preventScroll:true})
+  break
  }
  case 'hold':confirmAction('Đặt mượn sách',`<strong>${esc(b.title)}</strong><br>Nhận tại ${locations[b.campus+1]}, ${campuses[b.campus].room}.<br><br>Phiếu thử nghiệm chỉ lưu trên thiết bị này.`,'reserve:'+n,'Xác nhận đặt mượn');break
  case 'reserve':if(b.qty&&!state.holds.includes(n))state.holds.unshift(n);finish('Đã lưu phiếu đặt mượn','tai-khoan');break
@@ -160,7 +170,6 @@ document.addEventListener('submit',e=>{
  e.preventDefault()
  const form=e.target,v=Object.fromEntries(new FormData(form)),err=form.querySelector('[role=alert]')
  if(form.id==='search'){
-  if(!route)v.type=$('.categories [aria-pressed=true]').dataset.op.split(':')[1]
   go(withParams(route||'tra-cuu',v))
  }
  if(form.id==='advanced'){
@@ -190,11 +199,19 @@ document.addEventListener('submit',e=>{
  }
 })
 document.addEventListener('keydown',e=>{
- if(e.key!=='Escape'||$('#modal').open)return
+ if($('#modal').open)return
+ if(e.key==='Tab'&&document.body.classList.contains('expanded')){
+  const items=[...document.querySelectorAll('#nav a,#nav button,.mobile')].filter(el=>el.getClientRects().length)
+  const i=items.indexOf(document.activeElement)
+  e.preventDefault()
+  items[(i+(e.shiftKey?-1:1)+items.length)%items.length].focus()
+  return
+ }
+ if(e.key!=='Escape')return
  const picker=$('.picker[open]')
  if(picker){picker.open=false;picker.querySelector('summary').focus();return}
  const menu=$('.navgroup.open button')
- if(menu){menu.focus();closeMenus()}else mobile(false)
+ if(menu){menu.focus();closeMenus()}else if(document.body.classList.contains('expanded'))mobile(false)
 })
 document.addEventListener('focusin',e=>{closeMenus(e.target.closest('.navgroup'))})
 function updateScroll(){

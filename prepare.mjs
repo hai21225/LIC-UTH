@@ -7,7 +7,7 @@ for (const name of names) {
 }
 fs.writeFileSync('assets/icons.js','// Reicon (MIT)\nconst glyphs='+JSON.stringify(glyphs))
 const styles=[]
-for(const folder of ['@fontsource-variable/source-serif-4','@fontsource/be-vietnam-pro']){
+for(const folder of ['@fontsource-variable/source-serif-4','@fontsource/be-vietnam-pro','@fontsource-variable/roboto-condensed']){
  const src='node_modules/'+folder+'/'
  fs.copyFileSync(src+'LICENSE','assets/fonts/'+folder.split('/')[1]+'.txt')
  for(const weight of folder.includes('variable')?['wght']:[400,500,600,700]){

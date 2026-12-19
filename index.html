@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thư viện UTH</title>
-<link rel="icon" type="image/png" href="./assets/uth.png">
+<link rel="icon" type="image/png" href="./assets/lic-icon.png">
+<script>
+if(!location.hash||location.hash==='#/'){
+ const hero=new Image()
+ hero.fetchPriority='high'
+ hero.src=innerWidth<=767?'./assets/cs2-preview.jpg':'./assets/cs2.jpg'
+}
+</script>
 <link rel="stylesheet" href="./assets/fonts/styles.css">
 <link rel="stylesheet" href="./styles.css">
 <script defer src="./assets/icons.js"></script>
@@ -15,7 +22,7 @@
 <body>
 <a class="skip" href="#main">Đến nội dung chính</a>
 <div class="site-top">
-<div class="utility"></div>
+<div class="utility" role="region" aria-label="Tiện ích"></div>
 <header id="header"></header>
 </div>
 <main id="main" tabindex="-1"><noscript>Bật JavaScript để tra cứu thư viện.</noscript></main>

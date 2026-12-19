@@ -2,14 +2,15 @@ const types = ['Tất cả','Sách in','Tài liệu số','Luận văn','Tạp c
 const fields = ['Tất cả trường','Nhan đề','Tác giả','Chủ đề','Mã tài liệu']
 const siteInfo = {
  email:'lic@ut.edu.vn',
- phone:'(028) 35 126 169',
+ phone:'(028) 35.126.169',
  phoneHref:'02835126169',
  supportPhone:'(028) 38 035 654',
  supportPhoneHref:'02838035654',
  supportUrl:'support.ut.edu.vn/',
  coursesUrl:'courses.ut.edu.vn/',
- facebookUrl:'www.facebook.com/',
- youtubeUrl:'www.youtube.com/',
+ licFacebook:'www.facebook.com/Trung-tâm-Thông-tin-Thư-viện-ĐH-GTVT-TPHCM-112032271545859/',
+ facebookUrl:'www.facebook.com/TruongDHGiaothongvantaiTPHCM',
+ youtubeUrl:'www.youtube.com/TruongDHGiaothongvantaiTPHCM',
  hoursNote:'Lịch minh họa, chờ trường xác nhận giờ từng buổi và ngày nghỉ. Không dùng để hẹn bạn đọc.',
  policyNote:'Hạn mượn, số lượng và mức phạt đang chờ trường xác nhận văn bản hiện hành. Thao tác đặt mượn và gia hạn 7 ngày chỉ dùng để thử giao diện.',
  sources:{
@@ -27,7 +28,7 @@ const siteInfo = {
 const campuses = [
  {
   name:'Võ Oanh',
-  address:'Số 2 Võ Oanh, P. Thạnh Mỹ Tây, TP.HCM',
+  address:'Số 2, đường Võ Oanh, P. Thạnh Mỹ Tây, TP. HCM',
   room:'Phòng B301A, lầu 3, khu B',
   start:'07:30',end:'19:00',sat:'16:30',
   counters:['Quầy mượn – trả giáo trình và sách tham khảo','Phòng đọc tự học','Khu tra cứu OPAC và máy tính','Quầy phát hành giáo trình'],
@@ -37,7 +38,7 @@ const campuses = [
  },
  {
   name:'An Khánh',
-  address:'Số 10 đường số 12, P. An Khánh, TP.HCM',
+  address:'Số 10 đường số 12, P. An Khánh, TP. HCM',
   room:'Phòng P003, khu P',
   start:'07:30',end:'17:00',sat:'11:30',
   counters:['Quầy mượn – trả tài liệu','Phòng đọc','Khu tra cứu điện tử và học nhóm'],
@@ -47,7 +48,7 @@ const campuses = [
  },
  {
   name:'Trung Mỹ Tây',
-  address:'Số 70 Tô Ký, P. Trung Mỹ Tây, TP.HCM',
+  address:'Số 70 đường Tô Ký, P. Trung Mỹ Tây, TP. HCM',
   room:'Lầu 1, khu K',
   start:'07:30',end:'17:00',sat:'',
   counters:['Quầy mượn – trả sách về nhà','Phòng đọc','Khu máy tính tra cứu','Quầy phát hành giáo trình'],
@@ -292,12 +293,14 @@ const guideGroups={
  about:['uth','lich-su','cong-tac-vien','noi-quy']
 }
 const quick=[['Laptop','Thư viện số','thu-vien-so'],['Database','Cơ sở dữ liệu','co-so-du-lieu'],['BookOpen','Mượn & trả sách','muon-tra'],['CalendarCheck','Đặt phòng học','dat-phong'],['Location','Cơ sở thư viện','co-so']]
+const resourceLinks=[['Tra cứu tài liệu','tra-cuu'],['Thư viện số','thu-vien-so'],['Cơ sở dữ liệu','co-so-du-lieu'],['Tài nguyên mở','tai-nguyen-mo'],['Sách mới','sach-moi']]
+const aboutLinks=[['Về trường UTH','uth'],['Lịch sử hình thành UTH','lich-su'],['Cộng tác viên','cong-tac-vien'],['Cơ sở thư viện','co-so'],['Nội quy','noi-quy']]
 const nav=[
  ['Trang chủ',''],
- ['Tài nguyên','tai-nguyen',[['Tra cứu tài liệu','tra-cuu'],['Thư viện số','thu-vien-so'],['Cơ sở dữ liệu','co-so-du-lieu'],['Tài nguyên mở','tai-nguyen-mo'],['Sách mới','sach-moi']]],
+ ['Tài nguyên','tai-nguyen',resourceLinks],
  ['Dịch vụ','dich-vu',[['Mượn, trả và gia hạn','muon-tra'],['Đặt phòng học','dat-phong'],['Dịch vụ CNTT','cntt'],['Hướng dẫn sử dụng','huong-dan']]],
  ['Tin tức','tin-tuc'],
- ['Giới thiệu','gioi-thieu',[['Cơ sở & giờ mở cửa','co-so'],['Nội quy','noi-quy'],['Về trường UTH','uth'],['Cộng tác viên','cong-tac-vien']]],
+ ['Giới thiệu','gioi-thieu',aboutLinks],
  ['Liên hệ','lien-he']
 ]
 const excerpts={

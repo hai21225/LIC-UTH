@@ -11,7 +11,10 @@ Mở index.html bằng trình duyệt. Gói ZIP cần giải nén trước khi m
 3. Chọn Thư viện số, tìm “kiến trúc máy tính” rồi bấm “Mở tại Thư viện số”. Xem thử bộ lọc Luận văn và Tạp chí.
 4. Vào Đặt phòng học, chọn ngày và giờ rồi xác nhận. Xem và hủy lịch ở Tài khoản.
 5. Dùng Tài khoản → Đặt lại dữ liệu mẫu để bắt đầu lại. Dữ liệu lưu riêng theo trình duyệt và địa chỉ trang. Một số trình duyệt có thể giới hạn lưu trữ khi mở tệp trực tiếp.
-6. Mở một tin hoặc thông báo, cuộn xuống rồi thử menu trên cùng và nút “Lên đầu trang” ở góc phải. Các bài khác nằm bên phải trên màn hình rộng hoặc bên dưới bài trên màn hình nhỏ. Khi bật giảm chuyển động, nút đưa bạn về đầu trang ngay lập tức.
+6. Mở một tin hoặc thông báo, cuộn xuống rồi thử menu và nút “Lên đầu trang”. Trên màn hình dưới 1360 px, nút nằm trong thanh điều hướng để tránh che nội dung. Các bài khác nằm bên phải trên màn hình rộng hoặc bên dưới bài trên màn hình nhỏ. Khi bật giảm chuyển động, nút đưa bạn về đầu trang ngay lập tức.
+
+7. Trên điện thoại, chọn Luận văn trong ô “Mọi loại” và tìm 27290. Gỡ nhãn Luận văn để thấy sách in mà vẫn giữ từ khóa. Thử lưu ngay tại danh sách rồi mở chi tiết và quay lại. Mở một sách khác từ trang chủ để kiểm tra đường dẫn về danh mục.
+8. Dùng Tab, Shift+Tab và Escape trong menu di động. Thử đổi cơ sở ở trang đặt phòng để xem ảnh phòng đọc tương ứng.
 
 ## Phạm vi
 
@@ -28,13 +31,13 @@ Tài khoản sinh viên, điểm nhận sách và phiếu mượn đều là mô
 - npm start chạy máy chủ tại http://127.0.0.1:4173/ với Node.js. Không cần npm install để dùng giao diện hoặc chạy kiểm thử.
 - `npm test` (hoặc `node check.cjs`) kiểm tra mẫu trang, liên kết nội bộ, ảnh, tìm kiếm, giữ bộ lọc khi quay lại, 8 hướng dẫn chính thức, 6 bộ sưu tập DSpace, nguồn tài nguyên mở, dữ liệu cơ sở và lọc tin tức/thông báo.
 - npm ci rồi npm run prepare-assets nếu cần tạo lại tập biểu tượng và phông chữ. Chỉnh danh mục tại data.js, mẫu trang tại pages.js, tương tác tại app.js và giao diện tại styles.css.
-- Hệ màu tùy chỉnh theo UTH. Phông chữ Be Vietnam Pro và Source Serif 4 có giấy phép kèm theo ở assets/fonts. Biểu tượng Reicon, giấy phép MIT.
+- Hệ màu tùy chỉnh theo UTH. Các phông chữ Be Vietnam Pro, Source Serif 4 và Roboto Condensed (thanh liên hệ và chân trang) có giấy phép kèm theo ở assets/fonts. Biểu tượng Reicon, giấy phép MIT.
 - Trang chủ dùng tìm kiếm làm trọng tâm, có các lối tắt, thông báo, sách, tin và cơ sở. Chuyển động nhẹ cho menu, sách và hộp thoại có hỗ trợ giảm chuyển động. Bản mẫu đồng bộ có trạng thái trống, lỗi nhập liệu và hết sách. Không có tác vụ chờ API hay WebGL.
 - Đã kiểm tra hiển thị không tràn ngang trên 320, 375, 768, 1024 và 1440 px, menu di động, ngăn bộ lọc, nút lên đầu trang, giữ từ khóa/bộ lọc và bàn phím cơ bản. Chi tiết ghi tại [bàn giao và chuyển hướng](docs/ban-giao-va-chuyen-huong.md). Chưa kiểm định WCAG đầy đủ hoặc thử với trình đọc màn hình.
 
 ## Nguồn tư liệu
 
-Thông tin điều hướng tham khảo https://lic.ut.edu.vn/ và https://opacthuvien.ut.edu.vn/opac/. Logo UTH lấy từ https://tuyensinh.ut.edu.vn/wp-content/uploads/2022/07/logo-full.png. Màu #018486 lấy từ https://ut.edu.vn/themes/ut/css/styles.css?v=1.11 và #01878A từ https://lic.ut.edu.vn/wp-content/themes/flatsome-child/style.css. Đây là tham chiếu từ website, chưa xác nhận bằng bộ quy chuẩn thương hiệu.
+Thông tin điều hướng tham khảo https://lic.ut.edu.vn/ và https://opacthuvien.ut.edu.vn/opac/. Logo LIC do chủ dự án cung cấp ở assets/LOGOLIC.png. Biểu tượng tab dùng bản thu nhỏ assets/lic-icon.png. Chân trang dùng Facebook của LIC. Trang liên hệ giữ các kênh Facebook và YouTube của UTH. Màu #018486 lấy từ https://ut.edu.vn/themes/ut/css/styles.css?v=1.11 và #01878A từ https://lic.ut.edu.vn/wp-content/themes/flatsome-child/style.css. Đây là tham chiếu từ website, chưa xác nhận bằng bộ quy chuẩn thương hiệu.
 
 Ảnh cơ sở lấy từ các trang của Trung tâm Thông tin – Thư viện. Tên cơ sở sắp theo địa chỉ ở trang chủ. Cần đối chiếu lại với trường khi triển khai do các trang nguồn dùng tên cũ.
 
@@ -42,7 +45,7 @@ Thông tin điều hướng tham khảo https://lic.ut.edu.vn/ và https://opact
 - https://lic.ut.edu.vn/co-so-tp-thu-duc/
 - https://lic.ut.edu.vn/co-so-quan-12/
 
-Ảnh đầu trang là ảnh phòng đọc từ LIC. Ảnh minh họa cũ và ảnh biểu mẫu đặt phòng từ Unsplash, không đại diện cho cơ sở vật chất UTH.
+Ảnh đầu trang và biểu mẫu đặt phòng dùng ảnh phòng đọc từ LIC. Đây là hình minh họa theo cơ sở, không phải ảnh riêng của từng phòng học nhóm. Bản xem trước của ảnh cơ sở và tin tức có đuôi -preview.jpg. Ảnh minh họa Unsplash từ phiên bản cũ có nguồn bên dưới.
 
 - https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0
 - https://images.unsplash.com/photo-1523240795612-9a054b0db644
