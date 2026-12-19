@@ -5,7 +5,7 @@
  --serif:"Source Serif 4 Variable",Georgia,serif;--radius:4px;--gap:clamp(24px,4vw,64px);
  --page:min(1200px,88%);--shadow:0 12px 28px #002c3021;
  font:400 16px/1.6 "Be Vietnam Pro",Arial,sans-serif;color:var(--ink);
- scroll-padding:96px 0 76px
+ scroll-padding:132px 0 76px
 }
 *{box-sizing:border-box}
 body,h1,h2,h3,p,dl,dd,fieldset{margin:0}
@@ -193,7 +193,7 @@ nav{height:100%;gap:clamp(16px,1.8vw,30px);font-size:15px;font-weight:500}
 .partners-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .partner-card{display:grid;place-items:center;min-height:96px;padding:18px 20px;background:white;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .15s}
 .partner-card:hover{border-color:var(--brand)}
-.partner-card img{max-height:56px;max-width:168px;width:auto;object-fit:contain}
+.partner-card img{max-height:56px;max-width:min(168px,100%);width:auto;object-fit:contain}
 .partner-card img[src*="google-edu"]{max-height:112px;margin:-28px 0}
 footer{background:var(--deep);color:#eaf4f4;border-top:0;font-size:14px}
 .footer-focus :focus-visible{outline-color:white}
@@ -211,8 +211,9 @@ footer{background:var(--deep);color:#eaf4f4;border-top:0;font-size:14px}
 .social-btn:hover{background:white;border-color:white;color:var(--deep)}
 .copyright-bar{background:#00565a}
 .copyright{border-top:0;padding-block:16px;color:#c7e2e2;font-size:13px}
-#header{position:sticky;top:0;z-index:12;background:white;border-bottom:1px solid var(--line);transition:box-shadow .22s ease}
-.pinned #header{box-shadow:0 4px 14px #0a333912}
+.site-top{position:sticky;top:0;z-index:12;transition:box-shadow .22s ease}
+.pinned .site-top{box-shadow:0 4px 14px #0a333912}
+#header{position:relative;background:white;border-bottom:1px solid var(--line)}
 .fab-support{position:fixed;z-index:10;right:clamp(14px,2vw,32px);bottom:calc(78px + env(safe-area-inset-bottom));width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:var(--brand);color:white;border:2px solid #ffffffd9;box-shadow:0 4px 14px #00383d40;transition:background-color .16s,transform .16s,opacity .18s}
 .fab-support:before,.fab-support:after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--brand);pointer-events:none;animation:aura 2.4s ease-out infinite}
 .fab-support:after{animation-delay:1.2s}
