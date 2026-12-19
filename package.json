@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "reicon": "^1.2.6"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "prepare-assets": "node prepare.mjs",
+    "test": "node check.cjs"
+  }
+}
