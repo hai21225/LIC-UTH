@@ -63,18 +63,29 @@ for(const b of vm.runInContext('digitalBooks',sandbox)){
 }
 for(const [path,list] of [['tin-tuc','stories'],['thong-bao','notices']]){
  const entries=vm.runInContext(list,sandbox)
- assert.equal(entries.length,5)
+ assert.equal(entries.length,path==='tin-tuc'?5:7)
+ assert.equal(new Set(entries.map(e=>e.source)).size,entries.length)
  entries.forEach((entry,i)=>{
   const detail=page(path+'/'+i)
   assert(/^(lic\.)?ut\.edu\.vn\//.test(entry.source))
   assert(detail.includes('https://'+entry.source) && detail.includes(entry.date))
+  if(entry.archive)assert(detail.includes('Tin lưu trữ'))
+  if(entry.pdf){
+   assert(/^lic\.ut\.edu\.vn\/wp-content\/uploads\/.+\.pdf$/.test(entry.pdf))
+   assert(detail.includes('https://'+entry.pdf))
+  }
   if(entry.img)assert(entry.alt && detail.includes('alt="'+entry.alt+'"'))
   const sidebar=detail.split('<aside class="related">')[1].split('</aside>')[0]
   assert(!sidebar.includes('#/'+path+'/'+i+'"'))
-  assert.equal((sidebar.match(/class="next-story"/g)||[]).length,entries.length-1)
+  assert.equal((sidebar.match(/class="next-story"/g)||[]).length,3)
   assert(page(path).includes('#/'+path+'/'+i))
   assert.equal(page('').includes('#/'+path+'/'+i),i<3)
  })
 }
+const archive=page('thong-bao')
+assert(archive.includes('<h2>Thư viện UTH</h2>') && archive.includes('<h2>Thông báo của trường</h2>'))
+assert.equal((archive.match(/class="notice"/g)||[]).length,7)
+assert.equal((page('tin-tuc').match(/class="notice"/g)||[]).length,3)
+assert(page('ho-tro').includes('Mở tại Thư viện số'))
 console.log('Passed:',routes.size,'pages,',paths.size,'URLs. Local images and catalogue filters verified.')
 

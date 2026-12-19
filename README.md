@@ -1,5 +1,7 @@
 # Thư viện UTH · Bản thử nghiệm giao diện
 
+**Tài liệu dự án** — [Kế hoạch theo đợt](docs/ke-hoach.md) · [Nguồn và thông tin chờ duyệt](docs/nguon-va-noi-dung.md) · [Kịch bản trình bày và kiểm thử](docs/kiem-thu.md)
+
 Mở index.html bằng trình duyệt. Gói ZIP cần giải nén trước khi mở. Phần tra cứu và các chức năng mô phỏng chạy ngoại tuyến. Các nguồn học thuật, bản đồ và cổng trường là liên kết ngoài, cần có mạng.
 
 ## Kiểm tra nhanh
@@ -17,7 +19,7 @@ Danh mục gồm 24 sách in từ OPAC UTH và 16 tài liệu từ Thư viện s
 
 Thư viện số gồm 8 giáo trình và bài giảng, 4 luận văn và 4 bài tạp chí từ https://thuvienso.ut.edu.vn/home. Mỗi mục giữ mã Handle và liên kết đến biểu ghi của UTH. Ảnh xem trước được lưu tại assets/books/ds*.jpg. Một số bài cùng dùng ảnh bìa số tạp chí. Quyền xem tệp gốc do hệ thống của trường quản lý. Bản thử nghiệm không lưu tệp toàn văn.
 
-5 tin và 5 thông báo lấy từ https://ut.edu.vn/ và https://lic.ut.edu.vn/category/tin-tuc/. Ngày hiển thị là ngày cập nhật trên cổng trường hoặc ngày đăng của thư viện. Tiêu đề và phần giới thiệu được biên tập ngắn gọn. Ảnh ở assets/news lấy từ bài gốc. Xem trường source của từng mục trong data.js để đối chiếu. Liên kết gốc có thông tin mới nhất cùng các biểu mẫu và văn bản đính kèm.
+5 tin và 7 thông báo được chọn từ [cổng UTH](https://ut.edu.vn/) và [Trung tâm Thông tin – Thư viện](https://lic.ut.edu.vn/). Kho thông báo tách 4 bài của thư viện và 3 bài của trường. Trang chủ chỉ hiển thị 3 thông báo. Ngày hiển thị là ngày cập nhật trên cổng trường hoặc ngày đăng của thư viện. Tiêu đề và phần giới thiệu được biên tập ngắn gọn. Ảnh ở assets/news lấy từ bài gốc. Xem trường source và pdf trong data.js để đối chiếu.
 
 Tài khoản sinh viên, điểm nhận sách và phiếu mượn đều là mô phỏng. Tài liệu mẫu của phiên bản trước chỉ còn để duy trì liên kết và dữ liệu đã lưu. Không có xác thực, cơ sở dữ liệu dùng chung, gửi email hay giao dịch với nhà trường. Biểu mẫu hỗ trợ chỉ lưu tên chủ đề để mô phỏng lịch sử. Giờ phục vụ, lịch phòng, quy định mượn, tin tức và trích đoạn cần được duyệt trước khi công bố.
 
