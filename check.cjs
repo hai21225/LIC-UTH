@@ -69,7 +69,8 @@ assert(page('da-luu').includes('Introducing Python') && page('da-luu').includes(
 assert(page('tai-khoan').includes('cancel:27290'))
 assert(vm.runInContext('books.every(b=>b.opac||b.source) && bookById.size===books.length+demoBooks.length',sandbox))
 for(const b of vm.runInContext('digitalBooks',sandbox)){
- const detail=page('sach/'+b.id)
+ page('sach/'+b.id)
+ const detail=vm.runInContext('renderPage()',sandbox)
  assert(b.source.startsWith('thuvienso.ut.edu.vn/items/'))
  assert(detail.includes('https://'+b.source) && detail.includes('assets/books/'+b.img+'.jpg'))
  assert(!/Đọc thử|minh họa|Đặt mượn sách/.test(detail))
@@ -177,6 +178,7 @@ assert.deepEqual([...top.matchAll(/class="navgroup [^"]*"><(?:button|a)[^>]*>([^
 ])
 assert(top.includes('class="saved" href="#/da-luu"') && top.includes('class="account" href="#/tai-khoan"'))
 assert(bottom.includes('Về chúng tôi') && bottom.includes('Copyright © 2022. Bản quyền thuộc về UTH'))
+assert(bottom.includes('Bản thiết kế minh họa trang thư viện · Website chính thức của trường tại') && bottom.includes('href="https://lic.ut.edu.vn/"'))
 assert(bottom.includes('112032271545859/') && !/youtube|Hỗ trợ bạn đọc|>Cổng hỗ trợ UTH|Bản thử nghiệm/i.test(bottom))
 assert.equal((bottom.match(/Cơ sở \d:/g)||[]).length,3)
 assert.equal((homeHtml.match(/class="campus-card"/g)||[]).length,3)

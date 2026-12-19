@@ -37,7 +37,8 @@ function footer(){
  <div class="footer-addresses"><h3>Địa chỉ liên hệ</h3>${campuses.map((c,i)=>link('co-so/'+i,`Cơ sở ${i+1}: ${c.address}`)).join('')}</div>
  <div class="footer-links"><h3>Về chúng tôi</h3>${link('ho-tro-nghiep-vu','Hỗ Trợ Nghiệp Vụ')}${link('ho-tro-tu-van','Hỗ Trợ Tư Vấn')}</div>
  <div class="footer-links"><h3>Dịch vụ CNTT</h3>${link('lap-trinh-phan-mem','Lập trình phần mềm')}${link('thu-vien-dien-tu','Thư viện điện tử')}${link('quan-tri-he-thong-thong-tin','Quản trị hệ thống thông tin')}</div></div>
- <div class="copyright-bar"><div class="wrap copyright">Copyright © 2022. Bản quyền thuộc về UTH</div></div>
+ <div class="copyright-bar footer-focus"><div class="wrap copyright">Copyright © 2022. Bản quyền thuộc về UTH
+ <span>Bản thiết kế minh họa trang thư viện · Website chính thức của trường tại <a href="https://lic.ut.edu.vn/" target="_blank" rel="noopener">https://lic.ut.edu.vn/</a></span></div></div>
  <a class="fab-support" target="_blank" rel="noopener" href="https://${siteInfo.supportUrl}" aria-label="Mở Cổng hỗ trợ UTH trong tab mới" title="Cổng hỗ trợ UTH">${ic('Headphones',22)}</a>`
 }
 function searchBox(){

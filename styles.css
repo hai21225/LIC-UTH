@@ -229,7 +229,9 @@ footer{background:#006c6e;color:white;font-size:16px;line-height:1.6}
 .social-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:2px solid #ffffff99;color:white}
 .social-btn:hover{background:white;border-color:white;color:var(--deep)}
 .copyright-bar{background:#004243}
-.copyright{justify-content:center;padding-block:12px;color:#d2e5e5;font-size:14px;text-align:center}
+.copyright{padding-block:12px;color:#d2e5e5;font-size:14px}
+.copyright span{text-align:right}
+.copyright a{color:white;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .site-top{position:sticky;top:0;z-index:12;transition:box-shadow .22s ease}
 .pinned .site-top{box-shadow:0 4px 14px #0a333912}
 #header{position:relative;background:white;border-bottom:1px solid var(--line)}
@@ -417,6 +419,10 @@ dialog .picker .options{max-height:158px}
  .paper{padding:20px}
  .columns{grid-template-columns:1fr}
 }
+@media(max-width:900px){
+ .copyright{flex-direction:column;gap:4px;max-width:calc(100% - 128px);text-wrap:balance}
+ .copyright,.copyright span{text-align:center}
+}
 @media(max-width:767px){
  .publication .report h1{font-size:clamp(26px,6vw,34px);text-wrap:pretty;margin-bottom:10px}
  .byline{font-size:13px}
@@ -482,7 +488,6 @@ dialog .picker .options{max-height:158px}
  .detail:has(.original)>div{max-width:160px}
  .tiles{gap:28px}
  .bottom{grid-template-columns:1fr;gap:28px;padding:34px 0}
- .copyright{font-size:14px}
  .social-btn{width:44px;height:44px}
  .footer-links a{padding-block:10px}
  .inside{padding:20px 0 48px}
