@@ -6,8 +6,9 @@ const iso=(d=0,start=new Date())=>{
 const dateText=s=>s.split('-').reverse().join('/')
 const nextOpen=()=>new Date(iso(1)+'T12:00').getDay()?iso(1):iso(2)
 const initial=()=>({loans:[{id:27286,due:iso(6)},{id:27280,due:iso(12)}],saved:[],holds:[],rooms:[],messages:[]})
-let route,id,p,offset=0,slide=1,state=initial(),timer
+let route,id,p,offset=0,slide=1,lastSearch='',state=initial(),timer
 try{const previous=JSON.parse(localStorage.getItem(storageKey));if(previous)state=previous}catch{}
+try{lastSearch=sessionStorage.getItem('uth-last-search')||''}catch{}
 function toast(text){
  $('#toast').textContent=text
  clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3400)
@@ -27,10 +28,15 @@ function go(to){
  else location.hash='/'+to
 }
 function render(keepScroll=false){
- const [path,query]=location.hash.slice(2).split('?')
+ const raw=location.hash.startsWith('#/')?location.hash.slice(2):''
+ const [path,query]=raw.split('?')
  ;[route,id]=path.split('/')
- id=id===undefined?null:Number(id)
+ id=id===undefined?null:(/^\d+$/.test(id)?Number(id):id)
  p=new URLSearchParams(query)
+ if(['tra-cuu','thu-vien-so','sach-moi'].includes(route)){
+  lastSearch=raw
+  try{sessionStorage.setItem('uth-last-search',raw)}catch{}
+ }
  $('#modal').close()
  document.body.classList.remove('expanded')
  $('#header').innerHTML=header()
@@ -57,7 +63,7 @@ function advanced(){
 }
 function updateSlots(){
  const form=$('#booking'), data=new FormData(form),date=data.get('date'),c=+data.get('campus'),day=new Date(date+'T12:00').getDay()
- const end=campuses[c][day===6?5:4]
+ const end=campuses[c][day===6?'sat':'end']
  const slots=['08:00','10:00','13:00','15:00','17:00'].filter(t=>day&&end&&parseInt(t)+2<=parseInt(end))
  let available=false
  $('#slots').innerHTML=slots.map((s,i)=>{
@@ -112,6 +118,7 @@ document.addEventListener('click',e=>{
   control.classList.add('chosen')
   picker.querySelector('summary').focus()
   if(hidden.name==='sort')go(withParams(route,{sort:n}))
+  if(hidden.name==='year'&&['tin-tuc','thong-bao'].includes(route))go(withParams(route,{year:n?control.textContent:''}))
   if($('#booking'))updateSlots()
   break
  }
@@ -131,11 +138,11 @@ document.addEventListener('click',e=>{
   if(added)state.saved.unshift(n);else state.saved=state.saved.filter(i=>i!==n)
   finish(added?'Đã thêm vào tài liệu đã lưu':'Đã bỏ lưu tài liệu');break
  }
- case 'hold':confirmAction('Đặt mượn sách',`<strong>${esc(b.title)}</strong><br>Nhận tại ${locations[b.campus+1]}, ${campuses[b.campus][2]}.<br><br>Phiếu thử nghiệm chỉ lưu trên thiết bị này.`,'reserve:'+n,'Xác nhận đặt mượn');break
+ case 'hold':confirmAction('Đặt mượn sách',`<strong>${esc(b.title)}</strong><br>Nhận tại ${locations[b.campus+1]}, ${campuses[b.campus].room}.<br><br>Phiếu thử nghiệm chỉ lưu trên thiết bị này.`,'reserve:'+n,'Xác nhận đặt mượn');break
  case 'reserve':if(b.qty&&!state.holds.includes(n))state.holds.unshift(n);finish('Đã lưu phiếu đặt mượn','tai-khoan');break
  case 'cancel':confirmAction('Hủy đặt mượn?',esc(b.title),'unhold:'+n,'Hủy đặt mượn');break
  case 'unhold':state.holds=state.holds.filter(i=>i!==n);finish('Đã hủy phiếu đặt');break
- case 'renew':confirmAction('Gia hạn thêm 7 ngày?',esc(b.title)+' chỉ được gia hạn một lần.','extend:'+n,'Xác nhận gia hạn');break
+ case 'renew':confirmAction('Gia hạn thử thêm 7 ngày?',esc(b.title)+' chỉ được gia hạn thử một lần trong bản trình bày.', 'extend:'+n,'Xác nhận gia hạn');break
  case 'extend':{
   const loan=state.loans.find(l=>l.id===n)
   if(!loan.renewed){loan.renewed=true;loan.due=iso(7,loan.due+'T12:00')}
@@ -165,6 +172,10 @@ document.addEventListener('submit',e=>{
   if(route==='thu-vien-so'&&+v.type)v.type=+v.type+1
   if(!v.available)v.available=''
   go(withParams(route,v))
+ }
+ if(form.id==='news-filter'){
+  const years=[...new Set((route==='tin-tuc'?stories:notices).map(x=>x.date.slice(-4)))].sort((a,b)=>b.localeCompare(a))
+  go(withParams(route,{q:v.q,year:+v.year?years[+v.year-1]:''},new URLSearchParams()))
  }
  if(form.id==='booking'){
   if(v.room==='0'&&v.size>6){err.textContent='Phòng A tối đa 6 người. Vui lòng chọn phòng B.';return}

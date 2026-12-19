@@ -1,6 +1,6 @@
 # Thư viện UTH · Bản thử nghiệm giao diện
 
-**Tài liệu dự án** — [Kế hoạch theo đợt](docs/ke-hoach.md) · [Nguồn và thông tin chờ duyệt](docs/nguon-va-noi-dung.md) · [Kịch bản trình bày và kiểm thử](docs/kiem-thu.md)
+**Tài liệu dự án** — [Kế hoạch theo đợt](docs/ke-hoach.md) · [Nguồn và thông tin chờ duyệt](docs/nguon-va-noi-dung.md) · [Kịch bản trình bày và kiểm thử](docs/kiem-thu.md) · [Bàn giao và chuyển hướng](docs/ban-giao-va-chuyen-huong.md)
 
 Mở index.html bằng trình duyệt. Gói ZIP cần giải nén trước khi mở. Phần tra cứu và các chức năng mô phỏng chạy ngoại tuyến. Các nguồn học thuật, bản đồ và cổng trường là liên kết ngoài, cần có mạng.
 
@@ -26,11 +26,11 @@ Tài khoản sinh viên, điểm nhận sách và phiếu mượn đều là mô
 ## Phát triển
 
 - npm start chạy máy chủ tại http://127.0.0.1:4173/ với Node.js. Không cần npm install để dùng giao diện hoặc chạy kiểm thử.
-- npm test kiểm tra mẫu trang, các liên kết nội bộ, sự tồn tại của ảnh, tìm kiếm, liên kết nguồn và bộ lọc.
+- `npm test` (hoặc `node check.cjs`) kiểm tra mẫu trang, liên kết nội bộ, ảnh, tìm kiếm, giữ bộ lọc khi quay lại, 8 hướng dẫn chính thức, 6 bộ sưu tập DSpace, nguồn tài nguyên mở, dữ liệu cơ sở và lọc tin tức/thông báo.
 - npm ci rồi npm run prepare-assets nếu cần tạo lại tập biểu tượng và phông chữ. Chỉnh danh mục tại data.js, mẫu trang tại pages.js, tương tác tại app.js và giao diện tại styles.css.
 - Hệ màu tùy chỉnh theo UTH. Phông chữ Be Vietnam Pro và Source Serif 4 có giấy phép kèm theo ở assets/fonts. Biểu tượng Reicon, giấy phép MIT.
 - Trang chủ dùng tìm kiếm làm trọng tâm, có các lối tắt, thông báo, sách, tin và cơ sở. Chuyển động nhẹ cho menu, sách và hộp thoại có hỗ trợ giảm chuyển động. Bản mẫu đồng bộ có trạng thái trống, lỗi nhập liệu và hết sách. Không có tác vụ chờ API hay WebGL.
-- Đã kiểm tra hiển thị trên 320, 768, 1024 và 1440 px, tiêu đề chính, nhãn và bố cục các nút. Chưa kiểm định WCAG đầy đủ hoặc thử với trình đọc màn hình.
+- Đã kiểm tra hiển thị không tràn ngang trên 320, 375, 768, 1024 và 1440 px, menu di động, ngăn bộ lọc, nút lên đầu trang, giữ từ khóa/bộ lọc và bàn phím cơ bản. Chi tiết ghi tại [bàn giao và chuyển hướng](docs/ban-giao-va-chuyen-huong.md). Chưa kiểm định WCAG đầy đủ hoặc thử với trình đọc màn hình.
 
 ## Nguồn tư liệu
 

@@ -1,6 +1,6 @@
 # Kế hoạch dựng lại giao diện Thư viện UTH
 
-**Bản trình bày ngày 19/12/2026** · [Nguồn và nội dung cần duyệt](nguon-va-noi-dung.md) · [Kịch bản kiểm tra](kiem-thu.md)
+**Bản trình bày ngày 19/12/2026** · [Nguồn và nội dung cần duyệt](nguon-va-noi-dung.md) · [Kịch bản kiểm tra](kiem-thu.md) · [Bàn giao và chuyển hướng](ban-giao-va-chuyen-huong.md)
 
 Mục tiêu của bản trình bày là để sinh viên tìm được tài liệu, biết đến đâu và biết hỏi ai. Nhà trường có thể duyệt thứ tự thông tin, cách đọc trên điện thoại và đường đi tới các hệ thống đang vận hành ngay cả khi chưa có kết nối dữ liệu.
 
@@ -31,27 +31,27 @@ Nếu thêm một lối tắt trên trang chủ, xác định lối tắt nào c
 
 Đây là đợt nên làm tiếp. Có thể chuẩn bị giao diện trong khi chờ trường xác nhận nghiệp vụ.
 
-- [ ] Bổ sung liên kết danh mục đầy đủ tới OPAC và DSpace ở trang kết quả, nhất là khi không có kết quả. Giữ bộ lọc và từ khóa khi quay lại.
-- [ ] Chia 8 hướng dẫn gốc theo việc cần làm. Ưu tiên OPAC, thư viện số, tìm bài báo và tập huấn. Kiểm tra từng tệp trước khi bật liên kết.
-- [ ] Làm rõ cách truy cập Turnitin và kênh hỗ trợ theo nhóm người dùng. Dùng địa chỉ do trường xác nhận.
-- [ ] Đối chiếu nội quy, quầy tiếp nhận, giờ từng buổi và số liên hệ theo [bảng cần duyệt](nguon-va-noi-dung.md). Dùng chung dữ liệu cho trang chủ, trang cơ sở, FAQ và các biểu mẫu.
+- [x] Bổ sung liên kết danh mục đầy đủ tới OPAC và DSpace ở trang kết quả, nhất là khi không có kết quả. Giữ bộ lọc và từ khóa khi quay lại.
+- [x] Chia 8 hướng dẫn gốc theo việc cần làm. Ưu tiên OPAC, thư viện số, tìm bài báo và tập huấn. Kiểm tra từng tệp trước khi bật liên kết. (Cả 8 URL trả HTTP 200 ngày 19/12/2026.)
+- [x] Làm rõ cách truy cập Turnitin và kênh hỗ trợ theo nhóm người dùng. Dùng địa chỉ do trường xác nhận. (Đang dùng `courses.ut.edu.vn` và `support.ut.edu.vn`; chờ trường xác nhận số điện thoại nghiệp vụ.)
+- [x] Đối chiếu nội quy, quầy tiếp nhận, giờ từng buổi và số liên hệ theo [bảng cần duyệt](nguon-va-noi-dung.md). Dùng chung dữ liệu cho trang chủ, trang cơ sở, FAQ và các biểu mẫu. (Đã gom về `siteInfo` và `campuses`, giữ nhãn chờ xác nhận cho nội quy và lịch.)
 
 **Mốc duyệt** — Một bạn đọc tìm được tài liệu nằm ngoài danh mục mẫu, mở được hướng dẫn và tìm được nơi hỗ trợ. Không có màn hình trình bày thời hạn, phí hoặc lịch minh họa như quy định chính thức.
 
 ### Đợt 2 · Hoàn thiện từng trang con
 
-- [ ] Bổ sung đường dẫn tới 6 nhóm còn thiếu trong kho số. Kiểm tra 18 mục tài nguyên mở chưa trùng URL với bản mới. Nhóm theo ngôn ngữ và điều kiện truy cập.
-- [ ] Mỗi cơ sở dùng một mẫu gồm địa chỉ, bản đồ, từng quầy, giờ, tiện ích và ảnh đã xác nhận. Chỉ hiện số ghế hoặc máy tính khi có dữ liệu được duyệt.
-- [ ] Bổ sung lịch sử Trung tâm, chức năng từng bộ phận và thông tin liên hệ công vụ. Danh sách nhân sự, cộng tác viên và logo đối tác chỉ dùng khi được duyệt.
-- [ ] Nếu kho tin tăng, bổ sung lọc năm, phân trang và tìm tiêu đề. Dùng mã bài ổn định trước khi cho phép sắp xếp hoặc nhập thêm hàng loạt.
+- [x] Bổ sung đường dẫn tới 6 nhóm còn thiếu trong kho số. Kiểm tra 18 mục tài nguyên mở chưa trùng URL với bản mới. Nhóm theo ngôn ngữ và điều kiện truy cập. (Còn `luanvan.moet.gov.vn` tạm giữ chờ kiểm tra tay.)
+- [x] Mỗi cơ sở dùng một mẫu gồm địa chỉ, bản đồ, từng quầy, giờ, tiện ích và ảnh đã xác nhận. Chỉ hiện số ghế hoặc máy tính khi có dữ liệu được duyệt. (Đã ẩn số ghế/số máy chờ duyệt.)
+- [x] Bổ sung lịch sử Trung tâm, chức năng từng bộ phận và thông tin liên hệ công vụ. Danh sách nhân sự, cộng tác viên và logo đối tác chỉ dùng khi được duyệt. (Đã thêm mốc 1991–2021 và 2 bộ phận; không đưa thông tin cá nhân.)
+- [x] Nếu kho tin tăng, bổ sung lọc năm, phân trang và tìm tiêu đề. Dùng mã bài ổn định trước khi cho phép sắp xếp hoặc nhập thêm hàng loạt. (Giữ tương thích mã cũ `#/thong-bao/0..6` và `#/tin-tuc/0..4`.)
 
 **Mốc duyệt** — Tìm được từng mục từ menu hoặc chân trang. Trang chủ giữ nguyên số khối. Liên kết cũ vẫn mở đúng bài sau khi thêm tin.
 
 ### Đợt 3 · Chuẩn bị bàn giao giao diện
 
-- [ ] Chạy [kiểm tra trên máy và điện thoại](kiem-thu.md). Ghi lỗi kèm trang, độ rộng, thao tác, kết quả thực tế và cách tái hiện.
-- [ ] Lập bảng đường dẫn cũ → mới cho các bài còn giá trị, các trang dịch vụ và tệp được chia sẻ. Ghi rõ trang nào giữ nguyên trên hệ thống của trường.
-- [ ] Bàn giao mã nguồn, bản chạy cục bộ, danh sách nguồn, nội dung chờ duyệt và các thao tác đang giả lập. Đánh dấu riêng phần có thể dùng để trình chiếu và phần đã được phép công bố.
+- [x] Chạy [kiểm tra trên máy và điện thoại](kiem-thu.md). Ghi lỗi kèm trang, độ rộng, thao tác, kết quả thực tế và cách tái hiện. (Xem mục 4 trong [bàn giao và chuyển hướng](ban-giao-va-chuyen-huong.md).)
+- [x] Lập bảng đường dẫn cũ → mới cho các bài còn giá trị, các trang dịch vụ và tệp được chia sẻ. Ghi rõ trang nào giữ nguyên trên hệ thống của trường.
+- [x] Bàn giao mã nguồn, bản chạy cục bộ, danh sách nguồn, nội dung chờ duyệt và các thao tác đang giả lập. Đánh dấu riêng phần có thể dùng để trình chiếu và phần đã được phép công bố.
 
 **Mốc duyệt** — Người nhận có thể tự mở bản thử và biết chính xác thao tác nào sẽ rời trang, thao tác nào chỉ tác động lên trình duyệt.
 

@@ -18,17 +18,27 @@ function choice(name,opts,value=0,label=''){
 }
 function utility(){
  return `<div class="wrap flex">
- <div>${link('co-so',ic('Clock',16)+'Giờ mở cửa')}<a href="mailto:lic@ut.edu.vn">${ic('Envelope',16)}lic@ut.edu.vn</a></div>
+ <div>${link('co-so',ic('Clock',16)+'Giờ mở cửa')}<a href="mailto:${siteInfo.email}">${ic('Envelope',16)}${siteInfo.email}</a></div>
  <div>${link('ho-tro',ic('Headphones',16)+'Hỗ trợ bạn đọc')}${ext('ut.edu.vn','Cổng UTH')}</div></div>`
 }
 function header(){
  return `<div class="wrap bar">${brand()}<nav id="nav" aria-label="Điều hướng chính">${nav.map(([t,u,sub])=>`<div class="navgroup ${route===u||sub?.some(a=>a[1]===route)?'active':''}">${sub?`<button data-op="menu" aria-expanded="false">${t}${ic('ChevronDown',15)}</button><div class="submenu">${[[t,u],...sub].map(([s,a])=>link(a,s)).join('')}</div>`:link(u,t)}</div>`).join('')}</nav>
  <div class="actions">${link('da-luu',ic('Bookmark',24)+(state.saved.length?`<small>${state.saved.length}</small>`:'' )+'<span class="sr">Tài liệu đã lưu</span>','saved')}${link('tai-khoan',ic('User',19)+'<span class="account-label">Tài khoản</span>','account')}${btn('mobile',ic('Menu',26),'mobile','aria-label="Menu" aria-controls="nav" aria-expanded="false"')}</div></div>`
 }
+const brandIcons={
+ facebook:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V21h3.4z"/></svg>',
+ youtube:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8A26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>',
+ linkedin:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.9 8.8V19H3.7V8.8h3.2zM5.3 4.2a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8zM20.3 19h-3.2v-5.3c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V19h-3.2V8.8h3.1v1.4h.1a3.4 3.4 0 0 1 3-1.7c3.3 0 3.9 2.1 3.9 4.9V19z"/></svg>'
+}
+const bi=(n,w=18)=>`<span class="icon" style="--size:${w}px">${brandIcons[n]}</span>`
+const socialBtn=(href,iconHtml,label,external=true)=>`<a class="social-btn" href="${href}"${external?' target="_blank" rel="noopener"':''} aria-label="${esc(label)}" title="${esc(label)}">${iconHtml}</a>`
 function footer(){
- return `<div class="wrap bottom"><div>${brand()}<p>Trung tâm Thông tin – Thư viện<br>Trường Đại học Giao thông vận tải TP.HCM</p><div class="contact-links"><a href="mailto:lic@ut.edu.vn">lic@ut.edu.vn</a><a href="tel:02835126169">(028) 35 126 169</a></div></div>
- ${[['Thư viện',['Giới thiệu','gioi-thieu'],['Cơ sở & giờ mở cửa','co-so'],['Tin tức, sự kiện','tin-tuc'],['Thông báo','thong-bao']],['Bạn đọc',['Tài khoản','tai-khoan'],['Hướng dẫn','huong-dan'],['Nội quy','noi-quy'],['Hỗ trợ','ho-tro']],['Liên kết',['Tài nguyên','tai-nguyen'],['Dịch vụ thư viện','dich-vu'],['Dịch vụ CNTT','cntt'],['Liên hệ','lien-he']]].map(([t,...arr])=>`<div><strong>${t}</strong>${arr.map(([title,u])=>link(u,title)).join('')}</div>`).join('')}</div>
- <div class="wrap copyright">© 2026 Thư viện UTH <span>Bản thử nghiệm · Dữ liệu ngày ${catalogueDate}</span></div>
+ return `<div class="wrap bottom footer-focus"><div><h3>Trung tâm Thông tin – Thư viện</h3><p>Trung tâm Thông tin – Thư viện được thành lập với sứ mạng công nghệ thông tin hóa trong toàn bộ máy của nhà trường. Tạo ra môi trường Thư viện học tập hiện đại và tiện nghi cho Sinh viên và Giảng viên.</p><div class="social-row">${socialBtn('https://'+siteInfo.facebookUrl,bi('facebook',18),'Facebook')}${socialBtn('https://'+siteInfo.youtubeUrl,bi('youtube',19),'YouTube')}${socialBtn('mailto:'+siteInfo.email,ic('Envelope',18),'Email: '+siteInfo.email,false)}${socialBtn('tel:'+siteInfo.phoneHref,ic('Phone',18),'Điện thoại: '+siteInfo.phone,false)}</div></div>
+ <div class="footer-addresses"><h3>Địa chỉ liên hệ</h3>${campuses.map((c,i)=>link('co-so/'+i,`Cơ sở ${i+1}: ${c.address}`)).join('')}</div>
+ <div class="footer-links"><h3>Về chúng tôi</h3>${link('ho-tro-nghiep-vu','Hỗ Trợ Nghiệp Vụ')}${link('ho-tro-tu-van','Hỗ Trợ Tư Vấn')}</div>
+ <div class="footer-links"><h3>Dịch vụ CNTT</h3>${link('lap-trinh-phan-mem','Lập trình phần mềm')}${link('thu-vien-dien-tu','Thư viện điện tử')}${link('quan-tri-he-thong-thong-tin','Quản trị hệ thống thông tin')}</div></div>
+ <div class="copyright-bar"><div class="wrap copyright">© 2026 Trung tâm Thông tin – Thư viện UTH <span>Bản thử nghiệm · Dữ liệu ngày ${catalogueDate}</span></div></div>
+ <a class="fab-support" target="_blank" rel="noopener" href="https://${siteInfo.supportUrl}" aria-label="Mở Cổng hỗ trợ UTH" title="Cổng hỗ trợ UTH">${ic('Headphones',22)}</a>
  ${ib('top','ArrowRight','Lên đầu trang','back-top')}`
 }
 function searchBox(){
@@ -49,22 +59,25 @@ function bookCard(b){
 const sourceName=entry=>entry.source.startsWith('lic.')?'Thư viện UTH':'Cổng thông tin UTH'
 const noticeList=(items=notices)=>items.map(item=>{
  const {date,title}=item
- return link('thong-bao/'+notices.indexOf(item),`<time datetime="${date.split('/').reverse().join('-')}"><b>${date.slice(0,2)}</b>${date.slice(3)}</time><span>${esc(title)}</span>`,'notice')
+ return link('thong-bao/'+item.id,`<time datetime="${date.split('/').reverse().join('-')}"><b>${date.slice(0,2)}</b>${date.slice(3)}</time><span>${esc(title)}</span>`,'notice')
 }).join('')
-function storyList(count=stories.length){
- return grid(stories.slice(0,count).map(({date,title,img,lead},i)=>link('tin-tuc/'+i,
-  `<img loading="lazy" src="assets/${img}.jpg" alt=""><div><small>${date} · ${sourceName(stories[i])}</small><h3>${esc(title)}</h3>${i===0?`<p>${esc(lead)}</p>`:''}</div>`,'story')),'news-list')
+function storyList(items=stories){
+ return grid(items.map(({id:slug,date,title,img,lead},i)=>link('tin-tuc/'+slug,
+  `<img loading="lazy" src="assets/${img}.jpg" alt=""><div><small>${date} · ${sourceName(items[i])}</small><h3>${esc(title)}</h3>${i===0?`<p>${esc(lead)}</p>`:''}</div>`,'story')),'news-list')
 }
-const branchList=()=>grid(campuses.map(([name,address,room],i)=>link('co-so/'+i,`<img loading="lazy" src="assets/cs${i+1}.jpg" alt=""><h3>Cơ sở ${i+1} · ${name} ${ic('ArrowUpRight')}</h3><p>${address}<br>${room}</p>`,'story')))
+const branchList=()=>grid(campuses.map((c,i)=>link('co-so/'+i,`<img loading="lazy" src="assets/cs${i+1}.jpg" alt=""><h3>Cơ sở ${i+1} · ${c.name} ${ic('ArrowUpRight')}</h3><p>${c.address}<br>${c.room}</p>`,'story')))
 function campusPhoto(i){
- const [name]=campuses[i]
+ const {name}=campuses[i]
  return '<img fetchpriority="high" src="assets/cs'+(i+1)+'.jpg" alt="Sinh viên tại phòng đọc '+name+'">'+
   link('co-so/'+i,ic('Location',17)+'<span class="caption-prefix">Phòng đọc ·</span>Cơ sở '+(i+1)+' · '+name,'photo-caption')
 }
 function schedule(){
- return '<div class="schedule">'+campuses.map(([name,address,room,start,end,sat],i)=>
-  link('co-so/'+i,'<div><h3>Cơ sở '+(i+1)+' · '+name+'</h3><small>'+address+'</small></div><span>'+room+'</span><span>Thứ 2 – Thứ 6 &nbsp; '+start+' – '+end+'<small>Thứ 7 '+(sat?start+' – '+sat:'nghỉ')+'</small></span>'+ic('ArrowRight'),'campus-row')
- ).join('')+'</div><small>Lịch minh họa. Thư viện nghỉ Chủ nhật và ngày lễ.</small>'
+ return '<div class="campus-cards">'+campuses.map((c,i)=>
+  link('co-so/'+i,`<img loading="lazy" src="assets/cs${i+1}.jpg" alt="Phòng đọc ${c.name}"><div class="campus-card-body"><h3>Cơ sở ${i+1} · ${c.name}</h3><p class="campus-meta">${ic('Location',16)}<span>${c.room}<br>${c.address}</span></p><div class="campus-hours">${ic('Clock',16)}<div><strong>Thứ 2 – Thứ 6:</strong> ${c.start} – ${c.end}<small>Thứ 7: ${c.sat?c.start+' – '+c.sat:'Nghỉ'}</small></div></div><span class="campus-more">Xem chi tiết ${ic('ArrowRight',16)}</span></div>`,'campus-card')
+ ).join('')+'</div><small>'+siteInfo.hoursNote+'</small>'
+}
+function partnersBand(){
+ return `<section class="band">${heading('Các đối tác')}<div class="partners-grid">${partners.map(([name,url,logo])=>`<a class="partner-card" target="_blank" rel="noopener" href="https://${esc(url)}" title="${esc(name)}" aria-label="${esc(name)}"><img loading="lazy" src="assets/${logo}" alt="${esc(name)}"></a>`).join('')}</div></section>`
 }
 function home(){
  return `<section class="hero"><div class="wrap"><div class="finder"><h1>Tra cứu tài liệu</h1>
@@ -75,8 +88,9 @@ function home(){
  <div class="shortcut"><div class="wrap">${quick.map(([n,t,u])=>link(u,ic(n,34)+t)).join('')}</div></div>
  <div class="wrap"><div class="feature"><section>${heading('Sách mới','sach-moi',`<div class="arrows">${ib('back','ChevronLeft','Sách trước')}${ib('forth','ChevronRight','Sách tiếp theo')}</div>`)}<div class="shelf">${shelf()}</div></section>
  <section>${heading('Thông báo','thong-bao')}${noticeList(notices.slice(0,3))}</section></div>
- <section class="band">${heading('Tin tức & sự kiện','tin-tuc')}${storyList(3)}</section>
- <section class="band">${heading('Giờ mở cửa','co-so')}${schedule()}</section></div>`
+ <section class="band">${heading('Tin tức & sự kiện','tin-tuc')}${storyList(stories.slice(0,3))}</section>
+ <section class="band">${heading('Giờ mở cửa','co-so')}${schedule()}</section>
+ ${partnersBand()}</div>`
 }
 function shelf(){
  const print=featuredBooks
@@ -86,8 +100,30 @@ function page(title,html,crumb='',parent=''){
  return `<div class="wrap inside"><div class="crumb">${link('','Trang chủ')} ${ic('ChevronRight',14)} ${parent?link(parent,crumb)+ic('ChevronRight',14):''} <span>${title}</span></div><h1>${title}</h1>${html}</div>`
 }
 const subjects=['Mọi chủ đề',...new Set(books.map(b=>b.subject))]
-const locations=['Tất cả cơ sở',...campuses.map(([name],i)=>`Cơ sở ${i+1} · ${name}`)]
+const locations=['Tất cả cơ sở',...campuses.map((c,i)=>`Cơ sở ${i+1} · ${c.name}`)]
 const norm=v=>String(v).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d').trim()
+function backTarget(fallback){
+ const base=lastSearch.split('?')[0]
+ if(['tra-cuu','thu-vien-so','sach-moi'].includes(base)){
+  return [lastSearch,base==='thu-vien-so'?'Thư viện số':base==='sach-moi'?'Sách mới':'Tra cứu tài liệu',lastSearch.includes('?')]
+ }
+ return [fallback,fallback==='thu-vien-so'?'Thư viện số':'Tra cứu tài liệu',false]
+}
+function externalCatalogue(rawQ,isDigital,newBooks,emptyView=false){
+ const term=(rawQ||'').trim()
+ const opacUrl=term?'opacthuvien.ut.edu.vn/opac/Oshow.aspx?rdSearchOption=0&txtSearch='+encodeURIComponent(term):'opacthuvien.ut.edu.vn/opac/'
+ const dsUrl=term?'thuvienso.ut.edu.vn/search?query='+encodeURIComponent(term):'thuvienso.ut.edu.vn/home'
+ const links=[]
+ if(!isDigital)links.push(ext(opacUrl,term?'Tìm “'+esc(term)+'” trên OPAC UTH':'Mở danh mục OPAC UTH'))
+ if(!newBooks)links.push(ext(dsUrl,term?'Tìm “'+esc(term)+'” trên Thư viện số UTH':'Mở Thư viện số DSpace'))
+ const desc=emptyView
+  ?'Danh mục mẫu gồm 24 sách in và 16 tài liệu số. Thử từ khóa khác hoặc tìm trên toàn bộ hệ thống của trường.'
+  :'Bản thử chỉ lưu một phần danh mục. Bạn có thể mở hệ thống chính thức để tra cứu toàn bộ tài liệu và tình trạng hiện tại.'
+ return `<div class="external-search"><strong>${emptyView?'Tìm trên hệ thống đầy đủ của trường':'Không thấy tài liệu bạn cần?'}</strong><p>${desc}</p><div class="buttons">${links.join('')}</div></div>`
+}
+function communityList(){
+ return `<section class="band">${heading('Các bộ sưu tập khác trên Thư viện số UTH')}<p class="hint">6 nhóm chưa có bản ghi mẫu trong bản thử. Liên kết mở trực tiếp hệ thống Thư viện số DSpace UTH; quyền xem tệp do trường quản lý.</p><div class="dbs">${dspaceCommunities.map(([title,url])=>`<div class="db"><div class="db-row"><span class="icon-badge">${ic('Library',18)}</span><div class="db-body">${ext(url,title)}<p>Bộ sưu tập trên DSpace UTH</p></div></div></div>`).join('')}</div></section>`
+}
 function digitalRow(b){
  return link('sach/'+b.id,cover(b)+`<div><small>${types[b.type]} · ${b.year}</small>
   <h3>${esc(b.title)}</h3><p>${esc(b.author)}</p></div>`,'digital-row')
@@ -119,11 +155,13 @@ function results(){
  <section><div class="result-head"><strong>${list.length} tài liệu ${q?'cho “'+esc(p.get('q'))+'”':''}</strong>${choice('sort',['Mới bổ sung','Năm mới nhất','Nhan đề A–Z'],sort,'Sắp xếp')}</div>
  ${list.length?resultList(list.slice((num-1)*8,num*8)):empty('Không tìm thấy tài liệu phù hợp. Thử từ khóa ngắn hơn hoặc xóa bộ lọc.',route,'Xóa tìm kiếm')}
  ${count>1?`<div class="pages">${Array.from({length:count},(_,i)=>link(withParams(route,{page:i+1}),i+1,i+1===num?'primary':'outline')).join('')}</div>`:''}
- </section></div>`)
+ ${externalCatalogue(p.get('q'),isDigital,newBooks,!list.length)}
+ </section></div>${isDigital?communityList():''}`)
 }
 function digitalDetail(b,saved){
  const related=digitalBooks.filter(other=>other.id!==b.id && (other.subject===b.subject||other.type===b.type)).slice(0,3)
- return page(esc(b.title),`<div class="detail digital-detail"><div>${cover(b)}</div><article>
+ const [backUrl,backLabel,hasQuery]=backTarget('thu-vien-so')
+ return page(esc(b.title),`${hasQuery?link(backUrl,ic('ArrowLeft',16)+'Quay lại kết quả tìm kiếm','back-link'):''}<div class="detail digital-detail"><div>${cover(b)}</div><article>
  <h2>${esc(b.author)}</h2><p>${esc(b.summary)}</p>
  <dl>${row('Loại tài liệu',types[b.type])}${row('Năm xuất bản',b.year)}${b.advisor?row('Hướng dẫn',esc(b.advisor)):''}
  ${row('Nhà xuất bản',esc(b.publisher))}${row('Bộ sưu tập',esc(b.collection))}
@@ -131,13 +169,14 @@ function digitalDetail(b,saved){
  <div class="buttons"><a class="primary" target="_blank" rel="noopener" href="https://${esc(b.source)}">Mở tại Thư viện số ${ic('ArrowUpRight',18)}</a>
  ${btn('save:'+b.id,ic(saved?'BookmarkCheck':'Bookmark')+(saved?'Đã lưu':'Lưu tài liệu'),'outline')}</div>
  <p class="hint">Một số tệp yêu cầu đăng nhập bằng tài khoản UTH.</p></article></div>
- <section class="readable">${heading('Tài liệu liên quan','thu-vien-so')}${resultList(related)}</section>`,'Thư viện số','thu-vien-so')
+ <section class="readable">${heading('Tài liệu liên quan','thu-vien-so')}${resultList(related)}</section>`,backLabel,backUrl)
 }
 function detail(b){
  const saved=state.saved.includes(b.id),held=state.holds.includes(b.id),borrowed=state.loans.some(l=>l.id===b.id)
  if(b.source)return digitalDetail(b,saved)
  const [title,subtitle]=b.title.split(/ : | = /)
- return page(esc(title),`<div class="detail"><div>${cover(b)}</div><article>
+ const [backUrl,backLabel,hasQuery]=backTarget('tra-cuu')
+ return page(esc(title),`${hasQuery?link(backUrl,ic('ArrowLeft',16)+'Quay lại kết quả tìm kiếm','back-link'):''}<div class="detail"><div>${cover(b)}</div><article>
  ${subtitle?`<div class="subtitle">${esc(subtitle)}</div>`:''}
  <h2>${esc(b.author)}</h2><p>${esc(b.summary)}</p>
  <dl>${row('Loại tài liệu',types[b.type])}${row('Năm xuất bản',b.year)}${b.opac?row('Nhà xuất bản',esc(b.publisher))+row('Số trang',b.pages):''}
@@ -146,31 +185,71 @@ function detail(b){
  <p class="status">${b.type!==1?'Có bản đọc thử':borrowed?'Bạn đang mượn sách này':held?'Đã giữ sách cho bạn':b.opac?`Còn ${b.qty}/${b.total} bản <small>· OPAC ngày ${catalogueDate}</small>`:b.qty?'Còn '+b.qty+' bản':'Đã được mượn hết'}</p>
  <div class="buttons">${b.type!==1?btn('read:'+b.id,ic('BookOpen')+'Đọc thử'):held||borrowed?link('tai-khoan','Xem phiếu mượn','primary'):b.qty?btn('hold:'+b.id,'Đặt mượn sách'):btn('','Hết sách','primary','disabled')}
  ${btn('save:'+b.id,ic(saved?'BookmarkCheck':'Bookmark')+(saved?'Đã lưu':'Lưu tài liệu'),'outline')}</div>
- <p class="hint">${b.opac?'Điểm nhận và phiếu mượn chỉ để thử. Xem tình trạng hiện tại trên OPAC.':'Tài liệu minh họa. Thao tác chỉ lưu trên trình duyệt này.'}</p></article></div>
- <section class="band">${heading('Cùng chủ đề','tra-cuu?subject='+subjects.indexOf(b.subject))}${grid(books.filter(x=>x.subject===b.subject&&x!==b).slice(0,4).map(bookCard),'catalogue')||''}${books.filter(x=>x.subject===b.subject).length===1?more('tra-cuu?type='+b.type,'Xem thêm '+types[b.type].toLowerCase()):''}</section>`,'Tra cứu tài liệu','tra-cuu')
+ <p class="hint">${b.opac?'Điểm nhận và phiếu mượn chỉ để thử. '+siteInfo.policyNote+' Xem tình trạng hiện tại trên OPAC.':'Tài liệu minh họa. Thao tác chỉ lưu trên trình duyệt này.'}</p></article></div>
+ <section class="band">${heading('Cùng chủ đề','tra-cuu?subject='+subjects.indexOf(b.subject))}${grid(books.filter(x=>x.subject===b.subject&&x!==b).slice(0,4).map(bookCard),'catalogue')||''}${books.filter(x=>x.subject===b.subject).length===1?more('tra-cuu?type='+b.type,'Xem thêm '+types[b.type].toLowerCase()):''}</section>`,backLabel,backUrl)
 }
 
+const iconFor=u=>routeIcons[u]||(u.startsWith('tra-cuu?subject=')?'BookBookmark':routeIcons[u.split('?')[0]]||routeIcons[u.split('/')[0]]||'DocumentText')
 function linksList(items){
- return grid(items.map(([t,u,sub])=>link(u,`<div>${t}${sub?`<small>${sub}</small>`:''}</div>${ic('ArrowRight')}`,'line')),'lines')
+ return grid(items.map(([t,u,sub,icon])=>link(u,`<span class="icon-badge">${ic(icon||iconFor(u),20)}</span><div class="line-body"><span>${t}</span>${sub?`<small>${sub}</small>`:''}</div>${ic('ArrowRight',18)}`,'line')),'lines')
+}
+function guideDocList(items){
+ return `<div class="dbs">${items.map(d=>`<div class="db"><div class="db-row"><span class="icon-badge">${ic(d.format==='Video'?'Eye':'DocumentText',18)}</span><div class="db-body">${ext(d.url,d.title)}<p class="doc-meta"><span class="access-tag">${d.format}</span><span>${d.date} · Mở trong thẻ mới</span></p></div></div></div>`).join('')}</div>`
 }
 function guide(key){
  const [title,a,b,u,t]=guides[key],it=guideGroups.it.includes(key),about=guideGroups.about.includes(key)
- return page(title,`<div class="columns"><article class="prose"><p class="intro">${a}</p><p>${b}</p>${u?link(u,t,'primary'):ext('support.ut.edu.vn/','Cổng hỗ trợ UTH')}${key==='muon-tra'?`<h2>Điểm nhận và trả</h2>${linksList(campuses.map(([name,,room],i)=>[name,'co-so/'+i,room]))}`:''}</article><aside><h2>${about?'Giới thiệu':it?'Dịch vụ CNTT':'Hướng dẫn khác'}</h2>${linksList((about?guideGroups.about:it?guideGroups.it:guideGroups.library).filter(x=>x!==key).map(k=>[guides[k][0],k]))}</aside></div>`,about?'Giới thiệu':it?'Dịch vụ CNTT':'Hướng dẫn',about?'gioi-thieu':it?'cntt':'huong-dan')
+ const docs=guideDocs.filter(d=>d.guide===key)
+ let extra=''
+ if(key==='muon-tra'){
+  extra+=`<p class="hint">${siteInfo.policyNote}</p><div class="links-inline">${ext(siteInfo.sources.borrowing,'Trang mượn – trả trên LIC')}${ext(siteInfo.sources.rules,'Nội quy đăng năm 2023')}</div><p>${link('thong-bao/muon-lien-thu-vien-bach-khoa','Xem thông báo mượn liên thư viện với ĐH Bách khoa TP.HCM','more')}</p><h2>Điểm nhận và trả</h2>${linksList(campuses.map((c,i)=>[c.name,'co-so/'+i,c.room]))}`
+ }
+ if(key==='noi-quy'){
+  extra+=`<p class="hint">${siteInfo.policyNote}</p><div class="links-inline">${ext(siteInfo.sources.rules,'Nội quy đăng năm 2023')}${ext(siteInfo.sources.borrowingOld,'Quy định đăng năm 2022')}</div>`
+ }
+ if(key==='kiem-tra'){
+  extra+=`<h2>Kênh truy cập theo nhóm người dùng</h2><div class="group-grid"><div class="paper"><div class="card-head"><span class="icon-badge">${ic('Teacher',20)}</span><h3>Sinh viên, giảng viên, viên chức UTH</h3></div><p>Sử dụng Turnitin tích hợp trên Hệ thống đào tạo trực tuyến của trường.</p>${ext(siteInfo.coursesUrl,'Mở hệ thống đào tạo trực tuyến')}</div><div class="paper"><div class="card-head"><span class="icon-badge">${ic('Users',20)}</span><h3>Bạn đọc ngoài trường</h3></div><p>Liên hệ trực tiếp văn phòng Trung tâm tại các cơ sở hoặc gửi yêu cầu qua cổng hỗ trợ.</p>${ext(siteInfo.supportUrl,'Cổng hỗ trợ UTH')}</div></div><p class="hint">Nguồn đối chiếu: ${ext(siteInfo.sources.turnitin,'Dịch vụ quét trùng lặp trên LIC')}</p>`
+ }
+ if(key==='lich-su'){
+  extra+=`<dl class="timeline">${centerHistory.map(([year,text])=>`<div><dt>${year}</dt><dd>${text}</dd></div>`).join('')}</dl><p class="hint">Nguồn đối chiếu: ${ext(siteInfo.sources.history,'Lịch sử hình thành trên LIC')}</p>`
+ }
+ if(docs.length){
+  extra+=`<h2>Tài liệu hướng dẫn chính thức</h2>${guideDocList(docs)}`
+ }
+ return page(title,`<div class="columns"><article class="prose"><p class="intro">${a}</p><p>${b}</p>${u?link(u,t,'primary'):ext(siteInfo.supportUrl,'Cổng hỗ trợ UTH')}${extra}</article><aside><h2>${about?'Giới thiệu':it?'Dịch vụ CNTT':'Hướng dẫn khác'}</h2>${linksList((about?guideGroups.about:it?guideGroups.it:guideGroups.library).filter(x=>x!==key).map(k=>[guides[k][0],k]))}</aside></div>`,about?'Giới thiệu':it?'Dịch vụ CNTT':'Hướng dẫn',about?'gioi-thieu':it?'cntt':'huong-dan')
 }
 function resources(){
  const open=route==='tai-nguyen-mo'
- return page(open?'Tài nguyên mở':'Cơ sở dữ liệu',`<p class="intro">${open?'Các nguồn tra cứu và tạp chí truy cập mở.':'Chọn một nguồn để mở trang tra cứu chính thức trong thẻ mới.'}</p>
- ${grid(databases.filter((_,i)=>!open||[3,4,5,8,9,10,11].includes(i)).map(([title,sub,url])=>`<div class="db">${ext(url,title)}<p>${sub}</p></div>`),'dbs')}`,'Tài nguyên','tai-nguyen')
+ if(!open)return page('Cơ sở dữ liệu',`<p class="intro">Chọn một nguồn để mở trang tra cứu chính thức trong thẻ mới.</p>${grid(databases.map(([title,sub,url])=>`<div class="db"><div class="db-row"><span class="icon-badge">${ic('Database',18)}</span><div class="db-body">${ext(url,title)}<p>${sub}</p></div></div></div>`),'dbs')}`,'Tài nguyên','tai-nguyen')
+ const group=lang=>grid(openResources.filter(r=>r.lang===lang).map(r=>`<div class="db"><div class="db-row"><span class="icon-badge">${ic('Globe',18)}</span><div class="db-body">${ext(r.url,r.title)}<p>${r.sub}</p><span class="access-tag">${r.access}</span></div></div></div>`),'dbs')
+ return page('Tài nguyên mở',`<p class="intro">Các nguồn học liệu mở và truy cập miễn phí đã kiểm tra đường dẫn ngày ${catalogueDate}. Không mặc định mọi nguồn đều cho tải toàn văn.</p><section class="band"><h2>Nguồn tiếng Việt</h2>${group('vi')}</section><section class="band"><h2>Nguồn ngoại văn</h2>${group('en')}</section>`,'Tài nguyên','tai-nguyen')
+}
+function newsArchiveBar(items){
+ const years=['Tất cả năm',...[...new Set(items.map(x=>x.date.slice(-4)))].sort((a,b)=>b.localeCompare(a))]
+ const yearVal=p.get('year')||''
+ const yearIdx=Math.max(0,years.indexOf(yearVal))
+ return `<form class="archive-bar" id="news-filter">${input('q','Tìm tiêu đề',p.get('q'),'type="search" placeholder="Nhập từ khóa tiêu đề…" maxlength="120"')}${choice('year',years,yearIdx,'Năm đăng')}<button class="primary">Lọc</button>${p.get('q')||yearVal?link(route,'Xóa lọc','more'):''}</form>`
 }
 function news(){
- const isNews=route==='tin-tuc',entry=(isNews?stories:notices)[id]
- if(!entry)return isNews?page('Tin tức & sự kiện',storyList()+`<section class="band">${heading('Thông báo','thong-bao')}${noticeList(notices.slice(0,3))}</section>`):page('Thông báo',`<div class="readable">
- ${heading('Thư viện UTH')}${noticeList(notices.filter(n=>n.source.startsWith('lic.')))}
- ${heading('Thông báo của trường')}${noticeList(notices.filter(n=>!n.source.startsWith('lic.')))}</div>`)
+ const isNews=route==='tin-tuc',items=isNews?stories:notices
+ const entry=items.find(item=>item.id===id||item.legacyId===id)
+ if(!entry){
+  const q=norm(p.get('q')||''),year=p.get('year')||''
+  const filtered=items.filter(x=>(!q||norm(x.title).includes(q))&&(!year||x.date.endsWith(year)))
+  const hasFilter=!!(q||year)
+  if(isNews){
+   const size=6,count=Math.ceil(filtered.length/size),num=Math.max(1,Math.min(+p.get('page')||1,count))
+   const listHtml=filtered.length?storyList(filtered.slice((num-1)*size,num*size)):empty('Không tìm thấy tin phù hợp với bộ lọc.',route,'Xem tất cả tin')
+   return page('Tin tức & sự kiện',newsArchiveBar(items)+(hasFilter?`<p class="hint">${filtered.length} bài viết phù hợp</p>`:'')+listHtml+(count>1?`<div class="pages">${Array.from({length:count},(_,i)=>link(withParams(route,{page:i+1}),i+1,i+1===num?'primary':'outline')).join('')}</div>`:'')+(!hasFilter?`<section class="band">${heading('Thông báo','thong-bao')}${noticeList(notices.slice(0,3))}</section>`:''))
+  }
+  if(!hasFilter&&notices.length<=8){
+   return page('Thông báo',newsArchiveBar(items)+`<div class="readable">${heading('Thư viện UTH')}${noticeList(notices.filter(n=>n.source.startsWith('lic.')))}${heading('Thông báo của trường')}${noticeList(notices.filter(n=>!n.source.startsWith('lic.')))}</div>`)
+  }
+  const size=8,count=Math.ceil(filtered.length/size),num=Math.max(1,Math.min(+p.get('page')||1,count))
+  return page('Thông báo',newsArchiveBar(items)+`<p class="hint">${filtered.length} thông báo phù hợp</p><div class="readable">${filtered.length?noticeList(filtered.slice((num-1)*size,num*size)):empty('Không tìm thấy thông báo phù hợp.',route,'Xem tất cả thông báo')}</div>`+(count>1?`<div class="pages">${Array.from({length:count},(_,i)=>link(withParams(route,{page:i+1}),i+1,i+1===num?'primary':'outline')).join('')}</div>`:''))
+ }
  const {date,title,img,lead,body,source}=entry
  const section=isNews?'Tin tức':'Thông báo'
- const items=isNews?stories:notices
- const others=items.filter(item=>item!==entry).slice(0,3).map(item=>link(route+'/'+items.indexOf(item),
+ const others=items.filter(item=>item!==entry).slice(0,3).map(item=>link(route+'/'+item.id,
   `${item.img?`<img loading="lazy" src="assets/${item.img}.jpg" alt="">`:''}<div><h3>${esc(item.title)}</h3><small>${item.date}</small></div>`,'next-story')).join('')
  return `<div class="wrap inside publication">
  <div class="crumb">${link('','Trang chủ')}${ic('ChevronRight',14)}${link(route,section)}</div>
@@ -187,11 +266,11 @@ function news(){
  </div></div>`
 }
 function branch(){
- if(!campuses[id])return page('Cơ sở & giờ mở cửa',branchList()+`<section class="band"><h2>Lịch phục vụ</h2><p>Giờ mở cửa minh họa, nghỉ Chủ nhật và ngày lễ.</p>${linksList(campuses.map((c,i)=>[locations[i+1],'co-so/'+i,hours(c)]))}</section>`)
- const [name,address,room,start,end,sat,desc]=campuses[id]
- return page(locations[id+1],`<div class="columns"><img class="wide" src="assets/cs${id+1}.jpg" alt="Phòng đọc ${name}"><article><h2>${room}</h2><p>${address}</p>${ext('www.google.com/maps/search/?api=1&query='+encodeURIComponent(address),'Xem bản đồ')}<p>${desc}</p><h2>Giờ mở cửa</h2><small>Lịch minh họa trong bản thử nghiệm.</small><dl>${row('Thứ 2 – Thứ 6',start+' – '+end)}${row('Thứ 7',sat?start+' – '+sat:'Nghỉ')}${row('Chủ nhật, lễ','Nghỉ')}</dl><p class="hint">Lịch minh họa trong bản thử nghiệm.</p>${link('dat-phong?campus='+id,'Đặt phòng học','primary')}</article></div>`,'Cơ sở & giờ mở cửa','co-so')
+ if(!campuses[id])return page('Cơ sở & giờ mở cửa',branchList()+`<section class="band"><h2>Lịch phục vụ</h2><p>${siteInfo.hoursNote}</p>${linksList(campuses.map((c,i)=>[locations[i+1],'co-so/'+i,hours(c)]))}</section>`)
+ const c=campuses[id]
+ return page(locations[id+1],`<div class="columns"><img class="wide" src="assets/cs${id+1}.jpg" alt="Phòng đọc ${c.name}"><article><h2>${c.room}</h2><p>${c.address}</p>${ext('www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.address),'Xem bản đồ')}<p>${c.desc}</p><h2>Quầy và khu phục vụ</h2><ul class="clean-list">${c.counters.map(x=>`<li>${x}</li>`).join('')}</ul><h2>Tiện ích</h2><p class="tags">${c.facilities.map(x=>`<span class="access-tag">${x}</span>`).join('')}</p><h2>Giờ mở cửa</h2><dl>${row('Thứ 2 – Thứ 6',c.start+' – '+c.end)}${row('Thứ 7',c.sat?c.start+' – '+c.sat:'Nghỉ')}${row('Chủ nhật, lễ','Nghỉ')}</dl><p class="hint">${siteInfo.hoursNote}</p><p class="hint">${c.note}</p>${link('dat-phong?campus='+id,'Đặt phòng học','primary')}</article></div>`,'Cơ sở & giờ mở cửa','co-so')
 }
-const hours=c=>`Thứ 2 – Thứ 6 từ ${c[3]} đến ${c[4]} · Thứ 7 ${c[5]?'đến '+c[5]:'nghỉ'}`
+const hours=c=>`Thứ 2 – Thứ 6 từ ${c.start} đến ${c.end} · Thứ 7 ${c.sat?'đến '+c.sat:'nghỉ'}`
 function account(){
  const record=(b,status,action)=>`<div class="record">${link('sach/'+b.id,cover(b)+'<span class="sr">'+esc(b.title)+'</span>')}<div>${link('sach/'+b.id,esc(b.title))}<small>${status}</small></div>${action}</div>`
  return page('Tài khoản bạn đọc',`<div class="columns profile"><aside><h2>Nguyễn Minh Anh</h2><p>Sinh viên · 2251120001<br>Khoa Công nghệ thông tin</p>${more('da-luu',`Tài liệu đã lưu (${state.saved.length})`)}<p class="hint">Tài khoản mẫu. Dữ liệu được lưu cục bộ trên trình duyệt.</p>${btn('reset','Đặt lại dữ liệu mẫu','outline')}</aside><section>
@@ -207,10 +286,16 @@ function booking(){
  ${choice('room',['Phòng A · 2–6 người','Phòng B · 2–10 người'],0,'Phòng học')}
  <fieldset><legend>Chọn khung giờ</legend><div id="slots"></div></fieldset>
  <div role="alert"></div><button class="primary">Xác nhận đặt phòng</button></form>
- <aside><img class="wide" src="assets/group.jpg" alt="Nhóm sinh viên đang trao đổi"><h2>Trước khi đặt phòng</h2><p>Chọn lịch trong 30 ngày tới. Các phòng nghỉ Chủ nhật. Khung giờ đã qua hoặc đã có người đặt sẽ bị khóa.</p><p>Lịch mô phỏng cho tài khoản Nguyễn Minh Anh, không gửi yêu cầu đến trường.</p>${more('tai-khoan','Xem lịch đã đặt')}</aside></div>`)
+ <aside><img class="wide" src="assets/group.jpg" alt="Nhóm sinh viên đang trao đổi"><h2>Trước khi đặt phòng</h2><p>Chọn lịch trong 30 ngày tới. Các phòng nghỉ Chủ nhật. Khung giờ đã qua hoặc đã có người đặt sẽ bị khóa.</p><p class="hint">${siteInfo.hoursNote}</p><p>Lịch mô phỏng cho tài khoản Nguyễn Minh Anh, không gửi yêu cầu đến trường.</p>${more('tai-khoan','Xem lịch đã đặt')}</aside></div>`)
+}
+function volunteersPage(){
+ return page('Cộng tác viên thư viện',`<div class="support-cta"><div><p class="intro">Cộng tác viên hỗ trợ sắp xếp tài liệu, hướng dẫn tân sinh viên và tổ chức các hoạt động khuyến đọc tại ba cơ sở.</p><p class="hint">Danh sách chia theo năm bằng tên ẩn danh và liên hệ mẫu để minh họa bố cục mở rộng (không dùng tên và ảnh thật).</p></div><div class="buttons">${link('lien-he','Liên hệ đăng ký','primary')}</div></div>`+volunteerYears.map(({year,members})=>`<section class="band"><h2>Năm ${year}</h2><div class="volunteer-grid">${members.map(([name,initials,role,campus])=>`<div class="volunteer-card"><div class="avatar-initials" aria-hidden="true">${esc(initials)}</div><h3>${esc(name)}</h3><p>${esc(role)}</p><small>${esc(campus)}</small><div class="volunteer-contacts">${socialBtn('https://'+siteInfo.facebookUrl,bi('facebook',16),'Facebook mẫu của '+name)}${socialBtn('https://www.linkedin.com/',bi('linkedin',16),'LinkedIn mẫu của '+name)}${socialBtn('mailto:'+siteInfo.email,ic('Envelope',16),'Email liên hệ '+name,false)}${socialBtn('tel:'+siteInfo.phoneHref,ic('Phone',16),'Điện thoại liên hệ '+name,false)}</div></div>`).join('')}</div></section>`).join(''),'Giới thiệu','gioi-thieu')
+}
+function placeholderPage(title,parentTitle,parentRoute,intro,links){
+ return page(title,`<div class="pending-box"><span class="icon-badge">${ic('InfoCircle',20)}</span><div><p class="intro">${intro}</p><p class="hint">Trang này đang chờ cập nhật nội dung từ Trung tâm Thông tin – Thư viện (giữ nguyên cấu trúc mục từ trang gốc LIC).</p></div></div>${linksList(links)}`,parentTitle,parentRoute)
 }
 function contact(){
- return page('Liên hệ thư viện',`<div class="columns"><section><h2>Trung tâm Thông tin – Thư viện</h2><p>Trường Đại học Giao thông vận tải TP.HCM</p><p>${ic('Phone')} <a href="tel:02835126169">(028) 35 126 169</a><br>${ic('Envelope')} <a href="mailto:lic@ut.edu.vn">lic@ut.edu.vn</a></p>${linksList(campuses.map(([n,a],i)=>[n,'co-so/'+i,a]))}</section>
+ return page('Liên hệ thư viện',`<div class="columns"><section><h2>Trung tâm Thông tin – Thư viện</h2><p>Trường Đại học Giao thông vận tải TP.HCM</p><p>${ic('Phone')} <a href="tel:${siteInfo.phoneHref}">${siteInfo.phone}</a> <small>(Liên hệ chung)</small><br>${ic('Phone')} <a href="tel:${siteInfo.supportPhoneHref}">${siteInfo.supportPhone}</a> <small>(Hỗ trợ nghiệp vụ · chờ xác nhận)</small><br>${ic('Envelope')} <a href="mailto:${siteInfo.email}">${siteInfo.email}</a></p><div class="social-pills">${ext(siteInfo.supportUrl,'Cổng hỗ trợ trực tuyến UTH')}<a class="social-pill" target="_blank" rel="noopener" href="https://${siteInfo.facebookUrl}">${bi('facebook',17)}<span>Facebook</span></a><a class="social-pill" target="_blank" rel="noopener" href="https://${siteInfo.youtubeUrl}">${bi('youtube',18)}<span>YouTube</span></a></div>${linksList(campuses.map((c,i)=>[c.name,'co-so/'+i,c.address]))}</section>
  <form class="form paper" id="contact"><h2>Gửi yêu cầu hỗ trợ</h2>${input('name','Họ và tên','Nguyễn Minh Anh','required maxlength="90"')}${input('email','Email','minhanh@example.com','type="email" required')}${choice('topic',['Tra cứu tài liệu','Mượn liên thư viện','Tài khoản & CNTT','Góp ý','Yêu cầu khác'],0,'Chủ đề')}<label>Nội dung<textarea name="body" required minlength="5" maxlength="1000"></textarea></label><div role="alert"></div><small>Chỉ lưu bản thử trên thiết bị, không gửi email.</small><button class="primary">Gửi thử yêu cầu</button></form></div>`)
 }
 function renderPage(){
@@ -224,16 +309,29 @@ function renderPage(){
  if(['tin-tuc','thong-bao'].includes(route))return news()
  if(['co-so-du-lieu','tai-nguyen-mo'].includes(route))return resources()
  if(route==='da-luu')return page('Tài liệu đã lưu',state.saved.length?grid(state.saved.map(i=>bookCard(bookById.get(i))),'catalogue'):empty('Chưa có tài liệu đã lưu. Mở một đầu sách và chọn “Lưu tài liệu”.'))
- if(route==='tai-nguyen')return page('Tài nguyên thư viện',linksList(nav[1][2].concat([['Sách in','tra-cuu?type=1'],['Luận văn','tra-cuu?type=3'],['Tạp chí','tra-cuu?type=4']]))+`<section class="band">${heading('Tra cứu theo chủ đề')}${linksList(subjects.slice(1).map((s,i)=>[s,'tra-cuu?subject='+(i+1)]))}</section>`)
- if(['dich-vu','cntt','huong-dan'].includes(route)){
-  const it=route==='cntt'
-  const items=(it?guideGroups.it:guideGroups.library).map(k=>[guides[k][0],k,guides[k][1]])
-  if(!it)items.push(['Hỗ trợ bạn đọc','ho-tro'],['Đặt phòng học','dat-phong'],['Dịch vụ CNTT','cntt'])
-  return page(it?'Dịch vụ CNTT':route==='dich-vu'?'Dịch vụ thư viện':'Hướng dẫn sử dụng',linksList(items))
+ if(route==='tai-nguyen')return page('Tài nguyên thư viện',linksList(nav[1][2].concat([['Sách in','tra-cuu?type=1'],['Luận văn','tra-cuu?type=3'],['Tạp chí','tra-cuu?type=4']]))+`<section class="band">${heading('Tra cứu theo chủ đề')}${linksList(subjects.slice(1).map((s,i)=>[s,'tra-cuu?subject='+(i+1)]))}</section>`+communityList())
+ if(route==='dich-vu'){
+  const items=guideGroups.services.map(k=>[guides[k][0],k,guides[k][1]])
+  items.push(['Đặt phòng học','dat-phong','Chọn cơ sở, ngày và khung giờ học nhóm (mô phỏng).'],['Dịch vụ CNTT','cntt','Tài khoản, đào tạo trực tuyến, Turnitin và phòng lab.'],['Hướng dẫn sử dụng','huong-dan','Tập hợp PDF, video và quy trình thao tác theo việc cần làm.'])
+  return page('Dịch vụ thư viện',`<p class="intro">Chọn dịch vụ bạn cần để xem quy trình, biểu mẫu và kênh hỗ trợ.</p>`+linksList(items))
  }
+ if(route==='huong-dan'){
+  const groups=[...new Set(guideDocs.map(d=>d.group))]
+  return page('Hướng dẫn sử dụng',`<p class="intro">Tài liệu PDF và video chính thức từ Trung tâm Thông tin – Thư viện, nhóm theo việc bạn cần làm.</p>`+groups.map(g=>`<section class="band guide-group"><h2>${g}</h2>${guideDocList(guideDocs.filter(d=>d.group===g))}</section>`).join('')+`<section class="band"><h2>Hướng dẫn thao tác theo dịch vụ</h2>${linksList(guideGroups.library.map(k=>[guides[k][0],k,guides[k][1]]))}</section>`)
+ }
+ if(route==='cntt'){
+  const items=guideGroups.it.map(k=>[guides[k][0],k,guides[k][1]])
+  return page('Dịch vụ CNTT',`<p class="intro">Chọn dịch vụ công nghệ thông tin để xem hướng dẫn theo nhóm người dùng.</p>`+linksList(items))
+ }
+ if(route==='cong-tac-vien')return volunteersPage()
+ if(route==='ho-tro-nghiep-vu')return placeholderPage('Hỗ trợ nghiệp vụ','Hỗ trợ bạn đọc','ho-tro','Kênh tiếp nhận câu hỏi nghiệp vụ thư viện, biên mục và phát triển tài nguyên.',[['Hỗ trợ bạn đọc','ho-tro'],['Nghiệp vụ thư viện','nghiep-vu'],['Liên hệ thư viện','lien-he']])
+ if(route==='ho-tro-tu-van')return placeholderPage('Hỗ trợ tư vấn','Hỗ trợ bạn đọc','ho-tro','Kênh tư vấn tra cứu tài liệu, trích dẫn và sử dụng cơ sở dữ liệu cho bạn đọc.',[['Hỗ trợ bạn đọc','ho-tro'],['Hướng dẫn sử dụng','huong-dan'],['Liên hệ thư viện','lien-he']])
+ if(route==='quan-tri-he-thong-thong-tin')return placeholderPage('Quản trị hệ thống thông tin','Dịch vụ CNTT','cntt','Quản trị hệ thống website thông tin, quản lý và đào tạo trực tuyến của nhà trường.',[['Dịch vụ CNTT','cntt'],['Quản trị tài khoản','quan-tri'],['Quản trị website và cơ sở dữ liệu','du-lieu']])
+ if(route==='lap-trinh-phan-mem')return page('Lập trình phần mềm',`<p class="intro">Phát triển và nâng cấp các hệ thống phần mềm phục vụ đào tạo, quản lý và người học tại UTH.</p><div class="group-grid"><div class="paper"><div class="card-head"><span class="icon-badge">${ic('Globe',20)}</span><h3>Thiết kế website</h3></div><p>Cập nhật cổng thông tin khoa, viện, phòng ban theo nhận diện và chuẩn truy cập hiện đại.</p></div><div class="paper"><div class="card-head"><span class="icon-badge">${ic('Monitor',20)}</span><h3>Ứng dụng quản lý</h3></div><p>Xây dựng các công cụ nội bộ hỗ trợ công tác quản trị và đào tạo của trường.</p></div><div class="paper"><div class="card-head"><span class="icon-badge">${ic('Laptop',20)}</span><h3>Ứng dụng di động</h3></div><p>Mở rộng tiện ích tra cứu và thông báo trên thiết bị di động cho sinh viên và giảng viên.</p></div></div><div class="links-inline">${ext(siteInfo.supportUrl,'Gửi yêu cầu qua Cổng hỗ trợ UTH')}${link('cntt','Xem tất cả dịch vụ CNTT','more')}</div>`,'Dịch vụ CNTT','cntt')
+ if(route==='thu-vien-dien-tu')return page('Thư viện điện tử',`<p class="intro">Cổng truy cập nhanh tới mục lục OPAC, thư viện số DSpace, STINET và các bước mượn trả cơ bản.</p><div class="group-grid"><div class="paper"><div class="card-head"><span class="icon-badge">${ic('Search',20)}</span><h3>OPAC UTH</h3></div><p>Tra cứu biểu ghi sách in và tình trạng bản sao.</p>${ext('opacthuvien.ut.edu.vn/opac/','Mở OPAC UTH')}</div><div class="paper"><div class="card-head"><span class="icon-badge">${ic('Laptop',20)}</span><h3>Thư viện số DSpace</h3></div><p>Giáo trình, luận văn, tạp chí và các bộ sưu tập nội sinh.</p>${ext('thuvienso.ut.edu.vn/home','Mở Thư viện số')}</div><div class="paper"><div class="card-head"><span class="icon-badge">${ic('Database',20)}</span><h3>STINET</h3></div><p>Liên kết thông tin khoa học và công nghệ TP.HCM.</p>${ext('stinet.gov.vn/','Mở STINET')}</div></div><section class="band"><h2>Các bước mượn – trả sách</h2><dl class="timeline"><div><dt>01</dt><dd>Đăng ký hoặc xuất trình thẻ thư viện / thẻ sinh viên.</dd></div><div><dt>02</dt><dd>Tra cứu sách và tài liệu trên OPAC UTH.</dd></div><div><dt>03</dt><dd>Đăng ký mượn trực tuyến hoặc tại quầy thủ thư các cơ sở.</dd></div><div><dt>04</dt><dd>Trả sách tại quầy thư viện trước hạn quy định.</dd></div></dl><p class="hint">${siteInfo.policyNote}</p>${linksList([['Nội quy thư viện','noi-quy'],['Cơ sở & giờ mở cửa','co-so']])}</section>`,'Dịch vụ CNTT','cntt')
  if(Object.hasOwn(guides,route))return guide(route)
- if(route==='gioi-thieu')return page('Trung tâm Thông tin – Thư viện',`<div class="columns"><article class="prose"><p class="intro">Thư viện UTH phục vụ sinh viên, giảng viên và nhà nghiên cứu tại ba cơ sở của Trường Đại học Giao thông vận tải TP.HCM.</p><p>Trung tâm quản lý kho học liệu in và số, tổ chức các hoạt động phát triển văn hóa đọc, đồng thời hỗ trợ hạ tầng và dịch vụ công nghệ thông tin của trường.</p>${ext('ut.edu.vn','Trang chủ UTH')}</article><img class="wide" src="assets/cs2.jpg" alt="Phòng đọc UTH"></div>${linksList(nav[4][2].concat([['Lịch sử hình thành','lich-su'],['Liên hệ','lien-he']]))}`)
- if(route==='ho-tro')return page('Hỗ trợ bạn đọc',`<div class="columns"><section><h2>Câu hỏi thường gặp</h2>${[['Tìm sách theo tên tác giả như thế nào?','Chọn “Tác giả” ở đầu thanh tìm kiếm rồi nhập họ tên. Bạn có thể gõ không dấu.'],['Tôi có thể gia hạn sách ở đâu?','Mở Tài khoản, tìm sách đang mượn và chọn Gia hạn. Mỗi sách mẫu được gia hạn một lần.'],['Làm sao để xem tài liệu số?','Chọn tài liệu rồi nhấn “Mở tại Thư viện số”. Một số tệp yêu cầu đăng nhập bằng tài khoản UTH.'],['Tôi muốn thay đổi lịch đặt phòng?','Vào mục Lịch phòng học trong Tài khoản, hủy khung giờ cũ rồi chọn lịch mới.']].map(([t,a])=>`<details class="faq"><summary>${t}${ic('ChevronDown')}</summary><p>${a}</p></details>`).join('')}</section><aside><h2>Cần hỗ trợ thêm?</h2>${linksList([['Liên hệ thủ thư','lien-he'],['Hướng dẫn sử dụng','huong-dan'],['Dịch vụ CNTT','cntt']])}${ext('support.ut.edu.vn/','Cổng hỗ trợ UTH')}</aside></div>`)
+ if(route==='gioi-thieu')return page('Trung tâm Thông tin – Thư viện',`<div class="columns"><article class="prose"><p class="intro">Trung tâm Thông tin – Thư viện được thành lập năm 2021 theo Quyết định 856/QĐ-ĐHGTVT trên cơ sở sáp nhập Thư viện và Trung tâm Dữ liệu và CNTT.</p><p>Đơn vị phục vụ sinh viên, giảng viên và nhà nghiên cứu tại ba cơ sở của Trường Đại học Giao thông vận tải TP.HCM.</p><div class="links-inline">${ext('ut.edu.vn','Trang chủ UTH')}${ext(siteInfo.sources.center,'Trang giới thiệu trên LIC')}</div></article><img class="wide" src="assets/cs2.jpg" alt="Phòng đọc UTH"></div><section class="band"><h2>Chức năng các bộ phận</h2><div class="group-grid">${centerUnits.map(([t,d],i)=>`<div class="paper"><div class="card-head"><span class="icon-badge">${ic(i?'Monitor':'Library',20)}</span><h3>${t}</h3></div><p>${d}</p></div>`).join('')}</div></section><section class="band"><h2>Liên hệ công vụ</h2><p>${ic('Phone')} <a href="tel:${siteInfo.phoneHref}">${siteInfo.phone}</a> · ${ic('Envelope')} <a href="mailto:${siteInfo.email}">${siteInfo.email}</a> · ${ext(siteInfo.supportUrl,'Cổng hỗ trợ UTH')}</p><p class="hint">Danh sách nhân sự cá nhân và cộng tác viên thật chỉ công bố sau khi được nhà trường phê duyệt.</p></section>${partnersBand()}<section class="band">${linksList(nav[4][2].concat([['Lịch sử hình thành','lich-su'],['Liên hệ','lien-he']]))}</section>`)
+ if(route==='ho-tro')return page('Hỗ trợ bạn đọc',`<section class="group-grid"><div class="paper"><div class="card-head"><span class="icon-badge">${ic('UserCircle',20)}</span><h3>Sinh viên, giảng viên, viên chức</h3></div><p>Xử lý tài khoản, đào tạo trực tuyến và Turnitin qua hệ thống của trường.</p>${ext(siteInfo.supportUrl,'Cổng hỗ trợ UTH')}<br>${ext(siteInfo.coursesUrl,'Hệ thống đào tạo trực tuyến')}</div><div class="paper"><div class="card-head"><span class="icon-badge">${ic('BookOpen',20)}</span><h3>Tra cứu & mượn trả</h3></div><p>Liên hệ quầy thủ thư tại từng cơ sở hoặc gửi email nghiệp vụ.</p><a href="mailto:${siteInfo.email}">${siteInfo.email}</a> · <a href="tel:${siteInfo.phoneHref}">${siteInfo.phone}</a></div><div class="paper"><div class="card-head"><span class="icon-badge">${ic('Building',20)}</span><h3>Bạn đọc ngoài trường</h3></div><p>Liên hệ trực tiếp văn phòng Trung tâm tại các cơ sở để được hướng dẫn dịch vụ phù hợp.</p>${link('co-so','Xem địa chỉ các cơ sở','more')}</div></section><div class="columns support-faq"><section><h2>Câu hỏi thường gặp</h2>${[['Tìm sách theo tên tác giả như thế nào?','Chọn “Tác giả” ở đầu thanh tìm kiếm rồi nhập họ tên. Bạn có thể gõ không dấu.'],['Tôi có thể gia hạn sách ở đâu?','Mở Tài khoản, tìm sách đang mượn và chọn Gia hạn. '+siteInfo.policyNote],['Làm sao để xem tài liệu số?','Chọn tài liệu rồi nhấn “Mở tại Thư viện số”. Một số tệp yêu cầu đăng nhập bằng tài khoản UTH.'],['Tôi muốn thay đổi lịch đặt phòng?','Vào mục Lịch phòng học trong Tài khoản, hủy khung giờ cũ rồi chọn lịch mới.']].map(([t,a])=>`<details class="faq"><summary>${t}${ic('ChevronDown')}</summary><p>${a}</p></details>`).join('')}</section><aside><h2>Cần hỗ trợ thêm?</h2>${linksList([['Liên hệ thư viện','lien-he'],['Hướng dẫn sử dụng','huong-dan'],['Dịch vụ CNTT','cntt'],['Dịch vụ quét trùng lặp','kiem-tra']])}</aside></div>`)
  return page('Không tìm thấy trang',more('','Trở về trang chủ'))
 }
 

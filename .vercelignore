@@ -1,0 +1,11 @@
+.git
+.work
+node_modules
+docs
+*.zip
+AGENTS.md
+README.md
+check.cjs
+server.cjs
+prepare.mjs
+package-lock.json

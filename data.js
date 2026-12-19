@@ -1,9 +1,60 @@
 const types = ['Tất cả','Sách in','Tài liệu số','Luận văn','Tạp chí']
 const fields = ['Tất cả trường','Nhan đề','Tác giả','Chủ đề','Mã tài liệu']
+const siteInfo = {
+ email:'lic@ut.edu.vn',
+ phone:'(028) 35 126 169',
+ phoneHref:'02835126169',
+ supportPhone:'(028) 38 035 654',
+ supportPhoneHref:'02838035654',
+ supportUrl:'support.ut.edu.vn/',
+ coursesUrl:'courses.ut.edu.vn/',
+ facebookUrl:'www.facebook.com/',
+ youtubeUrl:'www.youtube.com/',
+ hoursNote:'Lịch minh họa, chờ trường xác nhận giờ từng buổi và ngày nghỉ. Không dùng để hẹn bạn đọc.',
+ policyNote:'Hạn mượn, số lượng và mức phạt đang chờ trường xác nhận văn bản hiện hành. Thao tác đặt mượn và gia hạn 7 ngày chỉ dùng để thử giao diện.',
+ sources:{
+  rules:'lic.ut.edu.vn/noi-quy-thu-vien-2/',
+  borrowing:'lic.ut.edu.vn/dich-vu-thu-vien/phuc-vu-muon-tra-tai-lieu/',
+  borrowingOld:'lic.ut.edu.vn/quy-dinh-muon-tra-tai-lieu/',
+  hours:'lic.ut.edu.vn/thu-vien-dien-tu/',
+  turnitin:'lic.ut.edu.vn/dich-vu-cong-nghe-thong-tin/dich-vu-quet-trung-lap/',
+  quickSupport:'lic.ut.edu.vn/dich-vu-thu-vien/ho-tro-nhanh/',
+  contact:'lic.ut.edu.vn/lien-he/',
+  history:'lic.ut.edu.vn/lich-su-hinh-thanh/',
+  center:'lic.ut.edu.vn/trung-tam-thong-tin-thu-vien/'
+ }
+}
 const campuses = [
- ['Võ Oanh','Số 2 Võ Oanh, P. Thạnh Mỹ Tây, TP.HCM','Phòng B301A, lầu 3, khu B','07:30','19:00','16:30','Khu tự học, phòng máy và quầy mượn giáo trình.'],
- ['An Khánh','Số 10 đường số 12, P. An Khánh, TP.HCM','Phòng P003, khu P','07:30','17:00','11:30','Phòng đọc, khu tra cứu điện tử và khu học nhóm.'],
- ['Trung Mỹ Tây','Số 70 Tô Ký, P. Trung Mỹ Tây, TP.HCM','Lầu 1, khu K','07:30','17:00','','Khu mượn sách về nhà, phòng đọc và máy tính tra cứu.']
+ {
+  name:'Võ Oanh',
+  address:'Số 2 Võ Oanh, P. Thạnh Mỹ Tây, TP.HCM',
+  room:'Phòng B301A, lầu 3, khu B',
+  start:'07:30',end:'19:00',sat:'16:30',
+  counters:['Quầy mượn – trả giáo trình và sách tham khảo','Phòng đọc tự học','Khu tra cứu OPAC và máy tính','Quầy phát hành giáo trình'],
+  facilities:['Khu tự học','Máy tính tra cứu','Mượn giáo trình','Hỗ trợ nghiệp vụ'],
+  desc:'Khu tự học, khu máy tính tra cứu và quầy mượn giáo trình tại cơ sở Võ Oanh.',
+  note:'Vị trí phòng và giờ phục vụ cần đối chiếu với thông báo hiện hành của Trung tâm.'
+ },
+ {
+  name:'An Khánh',
+  address:'Số 10 đường số 12, P. An Khánh, TP.HCM',
+  room:'Phòng P003, khu P',
+  start:'07:30',end:'17:00',sat:'11:30',
+  counters:['Quầy mượn – trả tài liệu','Phòng đọc','Khu tra cứu điện tử và học nhóm'],
+  facilities:['Phòng đọc','Khu học nhóm','Tra cứu điện tử'],
+  desc:'Phòng đọc, khu tra cứu điện tử và khu học nhóm.',
+  note:'Nhãn tên cơ sở và ghim bản đồ cần đối chiếu với trường (trang cũ LIC từng trỏ nhãn An Khánh sang trang Quận 12).'
+ },
+ {
+  name:'Trung Mỹ Tây',
+  address:'Số 70 Tô Ký, P. Trung Mỹ Tây, TP.HCM',
+  room:'Lầu 1, khu K',
+  start:'07:30',end:'17:00',sat:'',
+  counters:['Quầy mượn – trả sách về nhà','Phòng đọc','Khu máy tính tra cứu','Quầy phát hành giáo trình'],
+  facilities:['Phòng đọc','Máy tính tra cứu','Mượn sách về nhà'],
+  desc:'Khu mượn sách về nhà, phòng đọc và máy tính tra cứu.',
+  note:'Nhãn tên cơ sở và ghim bản đồ cần đối chiếu với trường (trang cũ LIC từng trỏ nhãn Trung Mỹ Tây sang trang TP Thủ Đức).'
+ }
 ]
 // Keep the original IDs for saved items and loans from older demos.
 const demoBooks = [
@@ -95,20 +146,20 @@ const bookById = new Map([...demoBooks,...books].map(b=>[b.id,b]))
 const featuredIds = [27290,27287,27265,27276,27292,27274,27289,27273]
 const featuredBooks = [...featuredIds.map(id=>bookById.get(id)),...printBooks.filter(b=>!featuredIds.includes(b.id))]
 const notices = [
- {"date": "18/12/2026", "title": "Hội thảo về hạ tầng thông tin và mạng 5G/6G cho đường sắt tốc độ cao", "lead": "Ngày 26/12/2026, UTH và Hội Vô tuyến – Điện tử Việt Nam tổ chức hội thảo về thông tin liên lạc trong điều hành chạy tàu.", "body": "Chương trình dành cho các nhà nghiên cứu, doanh nghiệp và cơ quan quản lý. Các phiên thảo luận sẽ đề cập đến quy hoạch phổ tần và ứng dụng 5G, 6G trong vận hành đường sắt.", "source": "ut.edu.vn/thong-bao-moi/ha-tang-thong-tin-va-5g6g-se-dong-vai-tro-gi-voi-duong-sat-toc-do-cao-29703.html"},
- {"date": "11/12/2026", "title": "Mời viết bài cho Hội thảo Khoa học và Công nghệ Giao thông vận tải CTST 2027", "lead": "UTH nhận bài toàn văn đến ngày 31/03/2027. Ban tổ chức dự kiến công bố kết quả phản biện vào ngày 30/04/2027.", "body": "Hạn đăng ký tham dự là 30/04/2027. Hội thảo dự kiến diễn ra ngày 15/05/2027. Tác giả xem yêu cầu trình bày và địa chỉ gửi bài trong thông báo của trường.", "source": "ut.edu.vn/thong-bao-moi/thong-bao-vv-moi-viet-bai-cho-hoi-thao-khoa-hoc-chu-de:-khoa-hoc-va-cong-nghe-giao-thong-van-tai---ctst-2027-29696.html"},
- {"date": "27/11/2026", "title": "Đăng ký dự Lễ vinh danh tân tiến sĩ, thạc sĩ, kỹ sư và cử nhân năm 2026", "lead": "Trường nhận đăng ký đến hết ngày 23/12/2026. Buổi lễ diễn ra lúc 15 giờ ngày 27/12/2026 tại khu giảng đường Võ Oanh.", "body": "Người tham dự có thể quét mã QR trong thông báo của trường hoặc đăng ký trực tiếp tại phòng B.1, cổng số 1, khu giảng đường Võ Oanh.", "source": "ut.edu.vn/thong-bao-moi/thong-bao-ve-viec-to-chuc-le-vinh-danh-tan-tien-si-thac-si-ky-su-va-cu-nhan-nam-2026-29687.html"},
- {"date": "21/04/2026", "title": "Ngày Sách và Văn hóa đọc Việt Nam lần thứ 5 tại UTH", "lead": "Ngày Sách và Văn hóa đọc Việt Nam lần thứ 5 tại UTH có hoạt động giới thiệu sách bằng bản thu âm.", "body": "Trung tâm Thông tin – Thư viện phối hợp với Câu lạc bộ Sách và Hành động UTH tổ chức cuộc thi “Trang sách khởi đầu – Tương lai cất cánh”.", "source": "lic.ut.edu.vn/to-chuc-ngay-sach-va-van-hoa-doc-viet-nam-lan-thu-5-nam-2026/", "archive": true, "pdf": "lic.ut.edu.vn/wp-content/uploads/2026/04/20260417-KE-HOACH-TO-CHUC-NGAY-SACH-VN.pdf"},
- {"date": "13/08/2025", "title": "Triển khai dịch vụ mượn liên thư viện với Trường Đại học Bách khoa TP.HCM", "lead": "Từ ngày 01/07/2025, thư viện UTH và thư viện Trường Đại học Bách khoa, ĐHQG TP.HCM triển khai dịch vụ mượn tài liệu giữa hai trường.", "body": "Bạn đọc tra cứu sách ở thư viện đối tác rồi gửi yêu cầu qua thư viện nơi mình có tài khoản. Xem văn bản của hai trường để phân biệt điều kiện mượn liên thư viện với mượn sách tại UTH.", "source": "lic.ut.edu.vn/v-v-trien-khai-dich-vu-muon-lien-thu-vien-giua-trung-tam-thong-tin-thu-vien-truong-dh-giao-thong-van-tai-tp-hcm-va-thu-vien-truong-dh-bach-khoa-dhqg-hcm/", "pdf": "lic.ut.edu.vn/wp-content/uploads/2025/08/2025.07.08_TB_Muonlienthuvien-BK-UTH.pdf"},
- {"date": "01/07/2025", "title": "Khảo sát ý kiến bạn đọc năm học 2024–2025", "lead": "Trung tâm đã lấy ý kiến cán bộ, giảng viên và sinh viên UTH về nhu cầu tài liệu phục vụ học tập và nghiên cứu.", "body": "Đợt khảo sát trực tuyến diễn ra từ ngày 01/07 đến hết ngày 10/07/2025 và đã kết thúc.", "source": "lic.ut.edu.vn/thong-bao-v-v-khao-sat-y-kien-ban-hoc-2024-2025/", "archive": true, "pdf": "lic.ut.edu.vn/wp-content/uploads/2025/07/2025.06.30_Thong-bao-Khao-sat-y-kien-ban-doc.pdf"},
- {"date": "06/09/2022", "title": "Hướng dẫn khai thác các cơ sở dữ liệu của thư viện", "lead": "Thông báo ngày 06/09/2022 giới thiệu các nguồn tra cứu phục vụ học tập và nghiên cứu, trong đó có ProQuest Central, VJOL và JTST.", "body": "Danh sách này phản ánh các nguồn được giới thiệu năm 2022. Quyền truy cập từng cơ sở dữ liệu có thể thay đổi theo thời điểm.", "source": "lic.ut.edu.vn/thong-bao-ve-viec-khai-thac-cac-co-so-du-lieu/", "archive": true}
+ {"id": "hoi-thao-5g-6g-duong-sat-2026", "legacyId": 0, "date": "18/12/2026", "title": "Hội thảo về hạ tầng thông tin và mạng 5G/6G cho đường sắt tốc độ cao", "lead": "Ngày 26/12/2026, UTH và Hội Vô tuyến – Điện tử Việt Nam tổ chức hội thảo về thông tin liên lạc trong điều hành chạy tàu.", "body": "Chương trình dành cho các nhà nghiên cứu, doanh nghiệp và cơ quan quản lý. Các phiên thảo luận sẽ đề cập đến quy hoạch phổ tần và ứng dụng 5G, 6G trong vận hành đường sắt.", "source": "ut.edu.vn/thong-bao-moi/ha-tang-thong-tin-va-5g6g-se-dong-vai-tro-gi-voi-duong-sat-toc-do-cao-29703.html"},
+ {"id": "moi-viet-bai-ctst-2027", "legacyId": 1, "date": "11/12/2026", "title": "Mời viết bài cho Hội thảo Khoa học và Công nghệ Giao thông vận tải CTST 2027", "lead": "UTH nhận bài toàn văn đến ngày 31/03/2027. Ban tổ chức dự kiến công bố kết quả phản biện vào ngày 30/04/2027.", "body": "Hạn đăng ký tham dự là 30/04/2027. Hội thảo dự kiến diễn ra ngày 15/05/2027. Tác giả xem yêu cầu trình bày và địa chỉ gửi bài trong thông báo của trường.", "source": "ut.edu.vn/thong-bao-moi/thong-bao-vv-moi-viet-bai-cho-hoi-thao-khoa-hoc-chu-de:-khoa-hoc-va-cong-nghe-giao-thong-van-tai---ctst-2027-29696.html"},
+ {"id": "le-vinh-danh-2026", "legacyId": 2, "date": "27/11/2026", "title": "Đăng ký dự Lễ vinh danh tân tiến sĩ, thạc sĩ, kỹ sư và cử nhân năm 2026", "lead": "Trường nhận đăng ký đến hết ngày 23/12/2026. Buổi lễ diễn ra lúc 15 giờ ngày 27/12/2026 tại khu giảng đường Võ Oanh.", "body": "Người tham dự có thể quét mã QR trong thông báo của trường hoặc đăng ký trực tiếp tại phòng B.1, cổng số 1, khu giảng đường Võ Oanh.", "source": "ut.edu.vn/thong-bao-moi/thong-bao-ve-viec-to-chuc-le-vinh-danh-tan-tien-si-thac-si-ky-su-va-cu-nhan-nam-2026-29687.html"},
+ {"id": "ngay-sach-van-hoa-doc-2026", "legacyId": 3, "date": "21/04/2026", "title": "Ngày Sách và Văn hóa đọc Việt Nam lần thứ 5 tại UTH", "lead": "Ngày Sách và Văn hóa đọc Việt Nam lần thứ 5 tại UTH có hoạt động giới thiệu sách bằng bản thu âm.", "body": "Trung tâm Thông tin – Thư viện phối hợp với Câu lạc bộ Sách và Hành động UTH tổ chức cuộc thi “Trang sách khởi đầu – Tương lai cất cánh”.", "source": "lic.ut.edu.vn/to-chuc-ngay-sach-va-van-hoa-doc-viet-nam-lan-thu-5-nam-2026/", "archive": true, "pdf": "lic.ut.edu.vn/wp-content/uploads/2026/04/20260417-KE-HOACH-TO-CHUC-NGAY-SACH-VN.pdf"},
+ {"id": "muon-lien-thu-vien-bach-khoa", "legacyId": 4, "date": "13/08/2025", "title": "Triển khai dịch vụ mượn liên thư viện với Trường Đại học Bách khoa TP.HCM", "lead": "Từ ngày 01/07/2025, thư viện UTH và thư viện Trường Đại học Bách khoa, ĐHQG TP.HCM triển khai dịch vụ mượn tài liệu giữa hai trường.", "body": "Bạn đọc tra cứu sách ở thư viện đối tác rồi gửi yêu cầu qua thư viện nơi mình có tài khoản. Xem văn bản của hai trường để phân biệt điều kiện mượn liên thư viện với mượn sách tại UTH.", "source": "lic.ut.edu.vn/v-v-trien-khai-dich-vu-muon-lien-thu-vien-giua-trung-tam-thong-tin-thu-vien-truong-dh-giao-thong-van-tai-tp-hcm-va-thu-vien-truong-dh-bach-khoa-dhqg-hcm/", "pdf": "lic.ut.edu.vn/wp-content/uploads/2025/08/2025.07.08_TB_Muonlienthuvien-BK-UTH.pdf"},
+ {"id": "khao-sat-ban-doc-2024-2025", "legacyId": 5, "date": "01/07/2025", "title": "Khảo sát ý kiến bạn đọc năm học 2024–2025", "lead": "Trung tâm đã lấy ý kiến cán bộ, giảng viên và sinh viên UTH về nhu cầu tài liệu phục vụ học tập và nghiên cứu.", "body": "Đợt khảo sát trực tuyến diễn ra từ ngày 01/07 đến hết ngày 10/07/2025 và đã kết thúc.", "source": "lic.ut.edu.vn/thong-bao-v-v-khao-sat-y-kien-ban-hoc-2024-2025/", "archive": true, "pdf": "lic.ut.edu.vn/wp-content/uploads/2025/07/2025.06.30_Thong-bao-Khao-sat-y-kien-ban-doc.pdf"},
+ {"id": "khai-thac-co-so-du-lieu-2022", "legacyId": 6, "date": "06/09/2022", "title": "Hướng dẫn khai thác các cơ sở dữ liệu của thư viện", "lead": "Thông báo ngày 06/09/2022 giới thiệu các nguồn tra cứu phục vụ học tập và nghiên cứu, trong đó có ProQuest Central, VJOL và JTST.", "body": "Danh sách này phản ánh các nguồn được giới thiệu năm 2022. Quyền truy cập từng cơ sở dữ liệu có thể thay đổi theo thời điểm.", "source": "lic.ut.edu.vn/thong-bao-ve-viec-khai-thac-cac-co-so-du-lieu/", "archive": true}
 ]
 const stories = [
- {"date": "16/12/2026", "title": "Sinh viên UTH lần đầu có giải ở khối Siêu cúp Olympic Tin học", "lead": "Huỳnh Vũ Nhật Linh và Nguyễn Đình Phúc giành giải Khuyến khích ở khối Siêu cúp. Hai đội tuyển UTH cũng giành giải Ba ICPC tại Đà Nẵng.", "body": "Olympic Tin học Sinh viên Việt Nam lần thứ 35 và kỳ thi lập trình ICPC diễn ra từ ngày 7 đến 11/12/2026. Đội UTH.Amateur nhận giải Ba khối Không chuyên, còn UTH.Lastchance đạt giải Ba khu vực miền Nam.", "source": "ut.edu.vn/tin-tuc-su-kien/sinh-vien-uth-ghi-dau-an-tai-olympic-tin-hoc-sinh-vien-viet-nam-va-ky-thi-lap-trinh-icpc-quoc-te-nam-2026-29701.html", "img": "news/story72", "alt": "Đoàn sinh viên UTH cầm giấy chứng nhận tại Olympic Tin học và ICPC 2026"},
- {"date": "16/12/2026", "title": "Chuyên gia Đại học Hàng hải Thế giới giảng về vận tải biển xanh tại UTH", "lead": "Ngày 14/12/2026, GS.TS. Aykut I. Ölçer trao đổi cùng sinh viên và học viên sau đại học về giảm phát thải trong hàng hải.", "body": "Viện Đào tạo và Hợp tác quốc tế tổ chức buổi học với hai chủ đề gắn liền nhau là vận tải biển xanh và cảng xanh. Diễn giả đến từ Đại học Hàng hải Thế giới tại Thụy Điển.", "source": "ut.edu.vn/tin-tuc-su-kien/sinh-vien-va-hoc-vien-sau-dai-hoc-uth-tiep-can-xu-huong-chuyen-doi-xanh-trong-nganh-hang-hai-cung-chuyen-gia-quoc-te-29700.html", "img": "news/story74", "alt": "Diễn giả trình bày các giải pháp cho ngành hàng hải trước màn chiếu"},
- {"date": "16/12/2026", "title": "Đặng Thị Nguyệt giành hai huy chương bạc tại Đại hội Thể thao Sinh viên Đông Nam Á", "lead": "Sinh viên UTH Đặng Thị Nguyệt cùng đội tuyển Việt Nam dự kỳ đại hội lần thứ 22 tại Malaysia.", "body": "Nguyệt giành huy chương bạc ở cả hai phần thi quyền tiêu chuẩn dành cho nữ, gồm nội dung cá nhân và đồng đội.", "source": "ut.edu.vn/tin-tuc-su-kien/sinh-vien-uth-gianh-hai-huy-chuong-bac-tai-dai-hoi-the-thao-sinh-vien-dong-nam-a-2026-29702.html", "img": "news/story70", "alt": "Các vận động viên trên bục nhận huy chương tại đại hội ở Malaysia"},
- {"date": "14/12/2026", "title": "Đề tài về thời điểm khởi hành của tàu thuyền đoạt giải Ba Euréka 2026", "lead": "Nhóm sinh viên UTH giành giải Ba lĩnh vực Kỹ thuật công nghệ tại kỳ thi nghiên cứu khoa học sinh viên Euréka lần thứ 28.", "body": "Từ thực tế vận tải đường thủy ở Đồng bằng sông Cửu Long, nhóm xây dựng hệ thống giúp người vận hành phương tiện chọn thời điểm khởi hành.", "source": "ut.edu.vn/tin-tuc-su-kien/uth-khep-lai-hanh-trinh-eureka-2026-voi-dau-an-giai-ba-va-nhung-thanh-tich-dang-tu-hao-29698.html", "img": "news/story78", "alt": "Nhóm nghiên cứu UTH và thông tin giải Ba Euréka 2026"},
- {"date": "09/07/2025", "title": "Thư viện UTH và Bách khoa TP.HCM hợp tác cho mượn tài liệu", "lead": "Ngày 30/06/2025, đại diện thư viện hai trường ký biên bản ghi nhớ về chia sẻ nguồn tài liệu học tập và nghiên cứu.", "body": "Hai đơn vị phối hợp triển khai dịch vụ mượn liên thư viện và cung cấp thông tin cho bạn đọc của cả hai trường.", "source": "lic.ut.edu.vn/trung-tam-thong-tin-thu-vien-uth-va-thu-vien-truong-dai-hoc-bach-khoa-dai-hoc-quoc-gia-tp-hcm-ky-ket-bien-ban-ghi-nho-hop-tac/", "img": "news/story2", "alt": "Đại diện hai thư viện cầm biên bản hợp tác vừa ký"}
+ {"id": "olympic-tin-hoc-icpc-2026", "legacyId": 0, "date": "16/12/2026", "title": "Sinh viên UTH lần đầu có giải ở khối Siêu cúp Olympic Tin học", "lead": "Huỳnh Vũ Nhật Linh và Nguyễn Đình Phúc giành giải Khuyến khích ở khối Siêu cúp. Hai đội tuyển UTH cũng giành giải Ba ICPC tại Đà Nẵng.", "body": "Olympic Tin học Sinh viên Việt Nam lần thứ 35 và kỳ thi lập trình ICPC diễn ra từ ngày 7 đến 11/12/2026. Đội UTH.Amateur nhận giải Ba khối Không chuyên, còn UTH.Lastchance đạt giải Ba khu vực miền Nam.", "source": "ut.edu.vn/tin-tuc-su-kien/sinh-vien-uth-ghi-dau-an-tai-olympic-tin-hoc-sinh-vien-viet-nam-va-ky-thi-lap-trinh-icpc-quoc-te-nam-2026-29701.html", "img": "news/story72", "alt": "Đoàn sinh viên UTH cầm giấy chứng nhận tại Olympic Tin học và ICPC 2026"},
+ {"id": "van-tai-bien-xanh-wmu-2026", "legacyId": 1, "date": "16/12/2026", "title": "Chuyên gia Đại học Hàng hải Thế giới giảng về vận tải biển xanh tại UTH", "lead": "Ngày 14/12/2026, GS.TS. Aykut I. Ölçer trao đổi cùng sinh viên và học viên sau đại học về giảm phát thải trong hàng hải.", "body": "Viện Đào tạo và Hợp tác quốc tế tổ chức buổi học với hai chủ đề gắn liền nhau là vận tải biển xanh và cảng xanh. Diễn giả đến từ Đại học Hàng hải Thế giới tại Thụy Điển.", "source": "ut.edu.vn/tin-tuc-su-kien/sinh-vien-va-hoc-vien-sau-dai-hoc-uth-tiep-can-xu-huong-chuyen-doi-xanh-trong-nganh-hang-hai-cung-chuyen-gia-quoc-te-29700.html", "img": "news/story74", "alt": "Diễn giả trình bày các giải pháp cho ngành hàng hải trước màn chiếu"},
+ {"id": "dang-thi-nguyet-aug-2026", "legacyId": 2, "date": "16/12/2026", "title": "Đặng Thị Nguyệt giành hai huy chương bạc tại Đại hội Thể thao Sinh viên Đông Nam Á", "lead": "Sinh viên UTH Đặng Thị Nguyệt cùng đội tuyển Việt Nam dự kỳ đại hội lần thứ 22 tại Malaysia.", "body": "Nguyệt giành huy chương bạc ở cả hai phần thi quyền tiêu chuẩn dành cho nữ, gồm nội dung cá nhân và đồng đội.", "source": "ut.edu.vn/tin-tuc-su-kien/sinh-vien-uth-gianh-hai-huy-chuong-bac-tai-dai-hoi-the-thao-sinh-vien-dong-nam-a-2026-29702.html", "img": "news/story70", "alt": "Các vận động viên trên bục nhận huy chương tại đại hội ở Malaysia"},
+ {"id": "giai-ba-eureka-2026", "legacyId": 3, "date": "14/12/2026", "title": "Đề tài về thời điểm khởi hành của tàu thuyền đoạt giải Ba Euréka 2026", "lead": "Nhóm sinh viên UTH giành giải Ba lĩnh vực Kỹ thuật công nghệ tại kỳ thi nghiên cứu khoa học sinh viên Euréka lần thứ 28.", "body": "Từ thực tế vận tải đường thủy ở Đồng bằng sông Cửu Long, nhóm xây dựng hệ thống giúp người vận hành phương tiện chọn thời điểm khởi hành.", "source": "ut.edu.vn/tin-tuc-su-kien/uth-khep-lai-hanh-trinh-eureka-2026-voi-dau-an-giai-ba-va-nhung-thanh-tich-dang-tu-hao-29698.html", "img": "news/story78", "alt": "Nhóm nghiên cứu UTH và thông tin giải Ba Euréka 2026"},
+ {"id": "hop-tac-thu-vien-bach-khoa-2025", "legacyId": 4, "date": "09/07/2025", "title": "Thư viện UTH và Bách khoa TP.HCM hợp tác cho mượn tài liệu", "lead": "Ngày 30/06/2025, đại diện thư viện hai trường ký biên bản ghi nhớ về chia sẻ nguồn tài liệu học tập và nghiên cứu.", "body": "Hai đơn vị phối hợp triển khai dịch vụ mượn liên thư viện và cung cấp thông tin cho bạn đọc của cả hai trường.", "source": "lic.ut.edu.vn/trung-tam-thong-tin-thu-vien-uth-va-thu-vien-truong-dai-hoc-bach-khoa-dai-hoc-quoc-gia-tp-hcm-ky-ket-bien-ban-ghi-nho-hop-tac/", "img": "news/story2", "alt": "Đại diện hai thư viện cầm biên bản hợp tác vừa ký"}
 ]
 const databases=[
  ['OPAC UTH','Mục lục tài liệu của trường','opacthuvien.ut.edu.vn/opac/'],
@@ -124,13 +175,99 @@ const databases=[
  ['DOAJ','Danh mục tạp chí truy cập mở','doaj.org/'],
  ['OpenStax','Giáo trình mở cho bậc đại học','openstax.org/']
 ]
+const dspaceCommunities=[
+ ['Báo cáo thực tập','thuvienso.ut.edu.vn/communities/fe1cb199-949e-4c9a-9258-c64e1dea15cd'],
+ ['Khóa luận – Đồ án','thuvienso.ut.edu.vn/communities/652a03c1-b54e-467e-a7a3-c33ab0236b9d'],
+ ['Luận án tiến sĩ','thuvienso.ut.edu.vn/communities/f67eefcb-2c4d-49e0-9eeb-44a223702e08'],
+ ['Thiết kế môn học','thuvienso.ut.edu.vn/communities/1b34233a-31c5-4e9a-9ee6-87e7ebe86be8'],
+ ['Tài liệu hội thảo – hội nghị','thuvienso.ut.edu.vn/communities/022ffcd1-bc9a-475b-96ec-7a3b6b7e13aa'],
+ ['Đề tài nghiên cứu khoa học','thuvienso.ut.edu.vn/communities/063e6192-0991-4e15-a220-ddeb1e6e07cf']
+]
+const openResources=[
+ {lang:'vi',title:'STINET',sub:'Liên kết thông tin khoa học và công nghệ TP.HCM',url:'stinet.gov.vn/',access:'Mở tra cứu · điều kiện toàn văn tùy nguồn'},
+ {lang:'vi',title:'STD',sub:'Công bố khoa học và công nghệ Việt Nam',url:'nsti.vista.gov.vn/publication.html',access:'Mở tra cứu · toàn văn tùy bài'},
+ {lang:'vi',title:'Nhiệm vụ KH&CN',sub:'Tra cứu đề tài nghiên cứu trong nước',url:'nsti.vista.gov.vn/projects.html',access:'Mở tra cứu thông tin đề tài'},
+ {lang:'vi',title:'VJOL',sub:'Tạp chí khoa học Việt Nam trực tuyến',url:'vjol.info.vn/',access:'Truy cập mở theo từng tạp chí'},
+ {lang:'vi',title:'JTST',sub:'Tạp chí Khoa học và Công nghệ Giao thông vận tải',url:'jtst.ut.edu.vn/',access:'Truy cập mở của UTH'},
+ {lang:'vi',title:'Luận án tiến sĩ – Thư viện Quốc gia Việt Nam',sub:'Bộ sưu tập luận án tiến sĩ toàn văn lưu trữ tại Thư viện Quốc gia',url:'luanan.nlv.gov.vn/',access:'Truy cập mở · xem toàn văn trực tuyến'},
+ {lang:'vi',title:'Thư viện số Thư viện Tổng hợp TP.HCM',sub:'Sách điện tử, sách nói, luận văn và tài liệu khoa học kỹ thuật',url:'phucvu.thuvientphcm.org.vn/Home/EBooks',access:'Mở một phần · một số mục cần tài khoản'},
+ {lang:'vi',title:'Thư viện số Đại học Quốc gia Hà Nội',sub:'Tài liệu nội sinh, giáo trình và luận văn trong hệ thống ĐHQGHN',url:'repository.vnu.edu.vn/handle/VNU_123/10608',access:'Mở một phần · tùy quyền đơn vị'},
+ {lang:'en',title:'DOAJ',sub:'Danh mục tạp chí truy cập mở đa ngành',url:'doaj.org/',access:'Truy cập mở toàn văn'},
+ {lang:'en',title:'OpenStax',sub:'Giáo trình mở cho bậc đại học',url:'openstax.org/',access:'Truy cập mở · tải miễn phí'},
+ {lang:'en',title:'DOAB',sub:'Thư mục sách học thuật truy cập mở',url:'directory.doabooks.org/',access:'Truy cập mở · tùy nhà xuất bản'},
+ {lang:'en',title:'SpringerOpen Journals',sub:'Tạp chí mở về kỹ thuật, máy tính, năng lượng và kinh doanh',url:'www.springeropen.com/journals',access:'Truy cập mở toàn văn'},
+ {lang:'en',title:'NDLTD (ETDs Global Search)',sub:'Chỉ mục luận văn, luận án điện tử từ các đại học trên thế giới',url:'search.ndltd.org/',access:'Chỉ mục toàn cầu · toàn văn tùy trường'},
+ {lang:'en',title:'Project Gutenberg',sub:'Sách điện tử miễn phí thuộc phạm vi công cộng',url:'www.gutenberg.org/',access:'Miễn phí · phạm vi công cộng'},
+ {lang:'en',title:'IG Publishing Library',sub:'Sách điện tử khoa học, kỹ thuật, công nghệ và quản lý',url:'portal.igpublish.com/iglibrary/',access:'Xem tóm tắt · toàn văn cần tài khoản'},
+ {lang:'en',title:'ScienceDirect',sub:'Cơ sở dữ liệu sách và tạp chí khoa học kỹ thuật',url:'www.sciencedirect.com/',access:'Hỗn hợp · toàn văn tùy tài khoản'},
+ {lang:'en',title:'Energy and AI (ScienceDirect)',sub:'Tạp chí truy cập mở về năng lượng và trí tuệ nhân tạo',url:'www.sciencedirect.com/journal/energy-and-ai',access:'Truy cập mở trên ScienceDirect'}
+]
+const guideDocs=[
+ {group:'Tra cứu OPAC & Thư viện số',guide:'tra-cuu-sach',format:'PDF',date:'10/2024',title:'Hướng dẫn khai thác tài liệu trên OPAC',url:'lic.ut.edu.vn/wp-content/uploads/2024/10/2024.10.16_HD-khai-thac-tai-lieu-tren-OPAC.pdf'},
+ {group:'Tra cứu OPAC & Thư viện số',guide:'tai-nguyen-so',format:'PDF',date:'04/2024',title:'Hướng dẫn sử dụng Thư viện số DSpace',url:'lic.ut.edu.vn/wp-content/uploads/2024/04/2024-Huong-dan-su-dung-Thu-vien-so-DSPACE.pdf'},
+ {group:'Tìm bài báo, sách điện tử & đề tài KH&CN',guide:'tai-nguyen-so',format:'Video',date:'2019',title:'Hướng dẫn sử dụng CSDL ProQuest Central',url:'www.youtube.com/watch?v=iOXZTtNPDtk'},
+ {group:'Tìm bài báo, sách điện tử & đề tài KH&CN',guide:'tai-nguyen-so',format:'PDF',date:'09/2022',title:'Hướng dẫn CSDL Ebook UT – XD và Giant Ebook',url:'lic.ut.edu.vn/wp-content/uploads/2022/09/2.-HDSD-CSDL-EBOOK-UT-XD-ok.pdf'},
+ {group:'Tìm bài báo, sách điện tử & đề tài KH&CN',guide:'tai-nguyen-so',format:'PDF',date:'10/2022',title:'Hướng dẫn tìm kiếm và khai thác tài liệu trên STINET',url:'lic.ut.edu.vn/wp-content/uploads/2022/10/5.-HD-tim-kiem-va-khai-thac-TL-tren-STINET.pdf'},
+ {group:'Tìm bài báo, sách điện tử & đề tài KH&CN',guide:'tai-nguyen-so',format:'PDF',date:'09/2022',title:'Hướng dẫn CSDL Công bố và Nhiệm vụ KH&CN Việt Nam',url:'lic.ut.edu.vn/wp-content/uploads/2022/09/3.-HDSD-CSDL-cong-bo-nhiem-vu-KH-CN-VN-.pdf'},
+ {group:'Tìm bài báo, sách điện tử & đề tài KH&CN',guide:'tai-nguyen-so',format:'PDF',date:'07/2024',title:'Hướng dẫn khai thác tài liệu Viện KH&CN Giao thông vận tải',url:'lic.ut.edu.vn/wp-content/uploads/2024/07/HD-khai-thac-tai-lieu-Vien-KHCN-va-GTVT.pdf'},
+ {group:'Tập huấn sử dụng thư viện',guide:'tap-huan',format:'PDF',date:'11/2024',title:'Tập huấn sử dụng thư viện và khai thác các CSDL',url:'lic.ut.edu.vn/wp-content/uploads/2024/11/1.HD-su-dung-thu-vien-va-khai-thac-hieu-qua-cac-CSDL-tai-nguyen-thong-tin-thu-vien.pdf'}
+]
+const centerHistory=[
+ ['1991','Thành lập Thư viện trực thuộc Phòng Đào tạo của Phân hiệu Đại học Hàng hải.'],
+ ['1998','Chuyển thành Tổ Thư viện trực thuộc Phòng Khoa học – Công nghệ.'],
+ ['2001','Ban hành Quyết định 41/TCCB thành lập Tổ Thư viện trực thuộc Trường Đại học Giao thông vận tải TP.HCM.'],
+ ['2011','Quyết định 480/QĐ/ĐH GTVT đổi tên Tổ Thư viện thành Thư viện trường.'],
+ ['2014','Quyết định 235/QĐ/ĐH GTVT thành lập Trung tâm Dữ liệu và Công nghệ thông tin.'],
+ ['2021','Quyết định 856/QĐ-ĐHGTVT ngày 09/12/2021 sáp nhập Thư viện với Trung tâm Dữ liệu và CNTT thành Trung tâm Thông tin – Thư viện.']
+]
+const partners=[
+ ['Google for Education','edu.google.com/','partners/google-edu.png'],
+ ['Microsoft Office 365','www.office.com/','partners/office365.png'],
+ ['DEK Technologies','www.dektech.com.au/vietnam/','partners/dek.jpg'],
+ ['Lumin','www.luminpdf.com/','partners/lumin.png']
+]
+const volunteerYears=[
+ {year:'2025',members:[
+  ['Nguyễn Văn A','VA','Hỗ trợ phòng đọc','Cơ sở 1 · Võ Oanh'],
+  ['Trần Thị B','TB','Sắp xếp tài liệu','Cơ sở 1 · Võ Oanh'],
+  ['Lê Minh C','MC','Hướng dẫn tân sinh viên','Cơ sở 2 · An Khánh'],
+  ['Phạm Thu D','TD','Hỗ trợ tra cứu OPAC','Cơ sở 3 · Trung Mỹ Tây']
+ ]},
+ {year:'2024',members:[
+  ['Hoàng Gia E','GE','Sắp xếp kho sách','Cơ sở 1 · Võ Oanh'],
+  ['Võ Thanh F','TF','Truyền thông khuyến đọc','Cơ sở 2 · An Khánh'],
+  ['Đặng Quốc G','QG','Hỗ trợ phòng máy','Cơ sở 3 · Trung Mỹ Tây'],
+  ['Bùi Ngọc H','NH','Tiếp đón bạn đọc','Cơ sở 1 · Võ Oanh']
+ ]},
+ {year:'2023',members:[
+  ['Đỗ Anh K','AK','Biên mục hỗ trợ','Cơ sở 1 · Võ Oanh'],
+  ['Ngô Thảo L','TL','Tổ chức Ngày Sách','Cơ sở 2 · An Khánh'],
+  ['Dương Hải M','HM','Hỗ trợ tra cứu số','Cơ sở 3 · Trung Mỹ Tây'],
+  ['Huỳnh Mai N','MN','Hỗ trợ quầy mượn trả','Cơ sở 1 · Võ Oanh']
+ ]}
+]
+const routeIcons={
+ 'tra-cuu':'Search','tra-cuu?type=1':'Book','tra-cuu?type=3':'DocumentText','tra-cuu?type=4':'BookOpen','tra-cuu-sach':'Search',
+ 'thu-vien-so':'Laptop','tai-nguyen-so':'Laptop','co-so-du-lieu':'Database','tai-nguyen-mo':'Globe','sach-moi':'BookSaved',
+ 'muon-tra':'BookOpen','dat-phong':'CalendarCheck','phong-doc':'Library','may-tinh':'Monitor','tap-huan':'Teacher',
+ 'xuat-ban':'Book2','nghiep-vu':'Clipboard','bo-sung':'BookBookmark','ban-doc':'Users','ho-tro':'Headphones',
+ 'dich-vu':'Grid','huong-dan':'Notebook','cntt':'Sliders','phan-mem':'Monitor','truc-tuyen':'Laptop',
+ 'giai-phap':'Globe','website':'Link','quan-tri':'UserCircle','kiem-tra':'DocumentText','phong-lab':'CalendarDays',
+ 'du-lieu':'Database','co-so':'Location','noi-quy':'DocumentText','uth':'Building','lich-su':'ClockCircle',
+ 'cong-tac-vien':'People','lien-he':'Envelope','gioi-thieu':'InfoCircle','tin-tuc':'Bell','thong-bao':'Bell',
+ 'ho-tro-nghiep-vu':'Clipboard','ho-tro-tu-van':'Headphones','lap-trinh-phan-mem':'Monitor','thu-vien-dien-tu':'Laptop','quan-tri-he-thong-thong-tin':'Database'
+}
+const centerUnits=[
+ ['Bộ phận Thư viện & Học liệu','Quản lý kho sách in và tài nguyên số, biên mục nghiệp vụ, phát triển nguồn học liệu, tổ chức mượn trả, phòng đọc, phát hành giáo trình và tập huấn bạn đọc.'],
+ ['Bộ phận Hạ tầng & Dịch vụ CNTT','Vận hành hạ tầng mạng, phòng máy, website, hệ thống đào tạo trực tuyến, phần mềm quản lý, tài khoản người dùng và dịch vụ quét trùng lặp.']
+]
 const guides={
- 'tra-cuu-sach':['Tra cứu tài liệu','Chọn loại tài liệu hoặc giữ “Tất cả”. Bạn có thể nhập từ khóa không dấu, tên tác giả hoặc mã tài liệu.','Muốn giới hạn năm xuất bản và nơi lưu trữ, mở Tìm kiếm nâng cao. Chọn nhan đề để xem vị trí xếp giá, số bản còn và thông tin mượn.','tra-cuu','Tra cứu ngay'],
- 'tai-nguyen-so':['Khai thác tài nguyên số','Vào Thư viện số để tìm giáo trình, luận văn và tạp chí. Chọn “Mở tại Thư viện số” trên trang chi tiết để đến biểu ghi của trường.','Để đọc toàn văn, truy cập hệ thống chính thức theo quyền của tài khoản UTH. Một số nhà cung cấp giới hạn truy cập theo mạng trường.','thu-vien-so','Mở thư viện số'],
- 'muon-tra':['Mượn, trả và gia hạn sách','Chọn một sách in còn bản tại thư viện, bấm Đặt mượn rồi xác nhận cơ sở nhận. Mang thẻ sinh viên đến đúng quầy trong thời gian giữ sách.','Kiểm tra hạn trả trong mục Sách đang mượn. Bản thử cho phép gia hạn một lần, thêm 7 ngày. Để trả sách, mang sách đến quầy đã cho mượn.','tai-khoan','Xem sách đang mượn'],
- 'phong-doc':['Phòng đọc và học nhóm','Khu tự học cá nhân mở theo giờ phục vụ từng cơ sở. Vui lòng để điện thoại ở chế độ im lặng và sử dụng tai nghe.','Để thảo luận nhóm, chọn phòng, ngày và khung giờ còn trống. Bạn có thể hủy lịch tại trang cá nhân.','dat-phong','Đặt phòng học'],
+ 'tra-cuu-sach':['Tra cứu tài liệu','Chọn loại tài liệu hoặc giữ “Tất cả”. Bạn có thể nhập từ khóa không dấu, tên tác giả hoặc mã tài liệu.','Muốn tìm ngoài danh mục mẫu, mở liên kết trực tiếp tới OPAC UTH hoặc Thư viện số DSpace ở trang kết quả. Chọn nhan đề để xem vị trí xếp giá, số bản còn và biểu ghi gốc.','tra-cuu','Tra cứu ngay'],
+ 'tai-nguyen-so':['Khai thác tài nguyên số','Vào Thư viện số để tìm giáo trình, luận văn và tạp chí. Chọn “Mở tại Thư viện số” trên trang chi tiết để đến biểu ghi của trường.','Để đọc toàn văn, truy cập hệ thống chính thức theo quyền của tài khoản UTH. Các tài liệu hướng dẫn bên dưới đã được kiểm tra liên kết ngày 19/12/2026.','thu-vien-so','Mở thư viện số'],
+ 'muon-tra':['Mượn, trả và gia hạn sách','Chọn một sách in còn bản tại thư viện, bấm Đặt mượn rồi xác nhận cơ sở nhận. Khi mượn thực tế, mang thẻ sinh viên đến đúng quầy thủ thư.','Các nguồn cũ trên website thư viện đang nêu khác nhau về thời hạn mượn và mức phạt. Mượn liên thư viện với ĐH Bách khoa TP.HCM có chính sách riêng, không áp dụng cho mượn sách nội bộ.','tai-khoan','Xem sách đang mượn'],
+ 'phong-doc':['Phòng đọc và học nhóm','Khu tự học cá nhân mở theo giờ phục vụ từng cơ sở. Vui lòng để điện thoại ở chế độ im lặng và sử dụng tai nghe.','Để thảo luận nhóm, chọn phòng, ngày và khung giờ còn trống. Lịch đặt phòng trên bản thử chỉ lưu cục bộ.','dat-phong','Đặt phòng học'],
  'may-tinh':['Sử dụng máy tính','Máy tra cứu được bố trí ở khu vực gần quầy thủ thư. Đăng nhập bằng tài khoản của trường khi được yêu cầu.','Lưu tài liệu cá nhân trước khi kết thúc phiên và đăng xuất khỏi các dịch vụ. Báo mã máy cho thủ thư nếu cần hỗ trợ.','co-so','Xem các cơ sở'],
- 'tap-huan':['Đào tạo và hướng dẫn','Thư viện tổ chức hướng dẫn tìm tài liệu, khai thác cơ sở dữ liệu và quản lý trích dẫn cho cá nhân hoặc nhóm lớp.','Ghi rõ chủ đề cần hướng dẫn, số người tham dự và thời gian dự kiến trong phiếu liên hệ.','lien-he','Liên hệ thư viện'],
+ 'tap-huan':['Đào tạo và hướng dẫn','Thư viện tổ chức hướng dẫn tìm tài liệu, khai thác cơ sở dữ liệu và quản lý trích dẫn cho cá nhân hoặc nhóm lớp.','Ghi rõ chủ đề cần hướng dẫn, số người tham dự và thời gian dự kiến trong phiếu liên hệ hoặc dùng tài liệu tập huấn bên dưới.','lien-he','Liên hệ thư viện'],
  'xuat-ban':['Xuất bản, phát hành tài liệu','Giảng viên có nhu cầu phát hành giáo trình có thể liên hệ bộ phận nghiệp vụ để được hướng dẫn quy trình tiếp nhận.','Chuẩn bị thông tin tác giả, tên học phần, đề cương và đơn vị phụ trách trước khi liên hệ.','lien-he','Liên hệ nghiệp vụ'],
  'nghiep-vu':['Nghiệp vụ thư viện','Bộ phận nghiệp vụ tiếp nhận tài liệu, biên mục và phân loại theo chủ đề. Mã tài liệu dùng để phân biệt các ấn bản trong kho.','Nếu thông tin trên mục lục chưa đúng với cuốn sách bạn đang cầm, vui lòng gửi tên sách và mã tài liệu cho thủ thư.','lien-he','Báo thông tin cần sửa'],
  'bo-sung':['Phát triển tài nguyên thông tin','Thư viện tiếp nhận đề xuất bổ sung giáo trình, sách tham khảo và nguồn dữ liệu chuyên ngành từ giảng viên và sinh viên.','Tra cứu kho trước khi đề xuất. Ghi rõ nhan đề, tác giả, năm xuất bản và học phần sử dụng trong biểu mẫu liên hệ.','lien-he','Đề xuất bổ sung tài liệu'],
@@ -140,15 +277,16 @@ const guides={
  'giai-phap':['Giải pháp CNTT và hệ thống mạng','Tư vấn hạ tầng mạng, phòng máy, lưu trữ và kết nối cho các đơn vị trong trường.','Cung cấp tên cơ sở, vị trí phòng và số lượng thiết bị để bộ phận kỹ thuật tiếp nhận.'],
  'website':['Website và lập trình phần mềm','Tiếp nhận nhu cầu xây dựng, cập nhật website và các ứng dụng phục vụ khoa, viện, phòng ban.','Mô tả nhóm người dùng, chức năng cần có và thông tin đầu mối phụ trách.'],
  'quan-tri':['Quản trị tài khoản','Hướng dẫn sử dụng tài khoản sinh viên và các dịch vụ trực tuyến của UTH.','Khi cần khôi phục quyền truy cập, sử dụng cổng hỗ trợ chính thức. Không gửi mật khẩu hay mã xác nhận trong phiếu.'],
- 'kiem-tra':['Dịch vụ quét trùng lặp','Hỗ trợ giảng viên và sinh viên kiểm tra mức độ tương đồng của bản thảo học thuật.','Liên hệ đơn vị quản lý học phần để xác nhận định dạng bản thảo và quy trình nộp bài.'],
+ 'kiem-tra':['Dịch vụ quét trùng lặp','Hỗ trợ kiểm tra mức độ tương đồng của luận án, luận văn, khóa luận, đồ án, bài báo khoa học, giáo trình bằng phần mềm Turnitin.','Sinh viên, giảng viên và viên chức UTH dùng Turnitin tích hợp trên hệ thống đào tạo trực tuyến của trường. Bạn đọc ngoài trường liên hệ trực tiếp văn phòng Trung tâm tại các cơ sở.'],
  'phong-lab':['Phòng lab và phòng họp trực tuyến','Hỗ trợ kiểm tra đường truyền, máy chiếu, âm thanh và thiết bị hội nghị tại các phòng học và phòng họp.','Gửi địa điểm, khung giờ, số người tham dự và danh sách thiết bị cần dùng đến bộ phận hỗ trợ trước buổi học.'],
  'du-lieu':['Quản trị website và cơ sở dữ liệu','Các đơn vị có thể yêu cầu cập nhật quyền biên tập, điều chỉnh nội dung và hỗ trợ kết nối hệ thống dữ liệu.','Nêu tên đơn vị, địa chỉ trang, thời điểm xuất hiện vấn đề và kết quả mong đợi. Không đính kèm thông tin đăng nhập.'],
  'uth':['Trường Đại học Giao thông vận tải TP.HCM','UTH đào tạo và nghiên cứu các lĩnh vực giao thông vận tải, kỹ thuật, công nghệ và kinh tế.','Thư viện kết nối các chương trình đào tạo với nguồn giáo trình, tài liệu nghiên cứu và không gian học tập tại ba cơ sở.','lich-su','Lịch sử hình thành'],
- 'lich-su':['Lịch sử hình thành UTH','Năm 2001, Trường Đại học Giao thông vận tải TP.HCM được thành lập theo Quyết định 66/2001/QĐ-TTg.','Cùng với sự phát triển của nhà trường, thư viện mở rộng từ các kho sách in sang tài nguyên điện tử, phục vụ học tập và nghiên cứu tại nhiều cơ sở.','gioi-thieu','Tìm hiểu về thư viện'],
- 'cong-tac-vien':['Cộng tác viên thư viện','Cộng tác viên hỗ trợ sắp xếp tài liệu, hướng dẫn tân sinh viên và tổ chức các hoạt động khuyến đọc.','Nếu muốn tham gia, hãy giới thiệu ngắn về bản thân và cho biết cơ sở cùng lịch rảnh của bạn.','lien-he','Liên hệ đăng ký'],
- 'noi-quy':['Nội quy thư viện','Mang theo thẻ sinh viên, giữ trật tự, để đồ dùng cá nhân đúng nơi quy định. Không ghi chú trực tiếp lên sách.','Trả tài liệu đúng hạn, sử dụng phòng đúng khung giờ đã đặt và tôn trọng quyền tác giả khi sao chép tài liệu.','ho-tro','Hỏi đáp']
+ 'lich-su':['Lịch sử hình thành','Từ năm 1991 đến khi sáp nhập năm 2021 thành Trung tâm Thông tin – Thư viện theo Quyết định 856/QĐ-ĐHGTVT.','Các mốc dưới đây tổng hợp từ trang lịch sử của Trung tâm Thông tin – Thư viện UTH và chờ đơn vị rà soát trước khi công bố.','gioi-thieu','Tìm hiểu về Trung tâm'],
+ 'cong-tac-vien':['Cộng tác viên thư viện','Cộng tác viên hỗ trợ sắp xếp tài liệu, hướng dẫn tân sinh viên và tổ chức các hoạt động khuyến đọc.','Bản thử hiển thị danh sách ẩn danh để minh họa bố cục khi mở rộng nhiều thành viên; tên và ảnh thật chỉ đưa lên sau khi được đơn vị phê duyệt.','lien-he','Liên hệ đăng ký'],
+ 'noi-quy':['Nội quy thư viện','Mang theo thẻ sinh viên hoặc thẻ cán bộ, giữ trật tự, để đồ dùng cá nhân đúng nơi quy định và không ghi chú trực tiếp lên sách.','Trả tài liệu đúng hạn, sử dụng phòng đúng khung giờ đã đặt và tôn trọng quyền tác giả khi sao chép tài liệu. Quy định chi tiết về hạn mượn và xử lý vi phạm cần đối chiếu văn bản hiện hành do trường ban hành.','ho-tro','Hỏi đáp']
 }
 const guideGroups={
+ services:['muon-tra','phong-doc','may-tinh','tap-huan','bo-sung','nghiep-vu','xuat-ban','ban-doc'],
  library:['tra-cuu-sach','tai-nguyen-so','muon-tra','phong-doc','may-tinh','tap-huan','xuat-ban','nghiep-vu','bo-sung','ban-doc'],
  it:['phan-mem','truc-tuyen','giai-phap','website','quan-tri','kiem-tra','phong-lab','du-lieu'],
  about:['uth','lich-su','cong-tac-vien','noi-quy']

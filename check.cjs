@@ -1,6 +1,17 @@
 const fs = require('node:fs')
 const vm = require('node:vm')
+const path = require('node:path')
 const assert = require('node:assert/strict')
+function listAssets(dir){
+ const out=[]
+ for(const e of fs.readdirSync(dir,{withFileTypes:true})){
+  const p=path.posix.join(dir,e.name)
+  if(e.isDirectory())out.push(...listAssets(p))
+  else out.push(p)
+ }
+ return out
+}
+const assetFiles=new Set(listAssets('assets'))
 const src=['assets/icons.js','data.js','pages.js','app.js'].map(name=>fs.readFileSync(name,'utf8')).join('\n')
 const classes=new Set()
 const sandbox = {URLSearchParams,console,localStorage:{getItem:()=>null},window:{addEventListener(){},scrollTo(){},scrollY:0},location:{hash:''},document:{addEventListener(){},body:{classList:{remove(){},toggle(k,on){if(on)classes.add(k);else classes.delete(k)}}},querySelector(k){return k==='#booking'?null:{close(){},focus(){},textContent:''}}}}
@@ -24,7 +35,7 @@ for(const path of paths){
  assert.equal((html.match(/<h1>/g)||[]).length,1,path)
  assert(!/Không tìm thấy trang|undefined|NaN/.test(html),path)
  for(const [,url] of html.matchAll(/href="#\/([^"]*)"/g))paths.add(url.replaceAll('&amp;','&'))
- for(const [,img] of html.matchAll(/src="(assets\/[^"]+)"/g))assert(fs.existsSync(img),img)
+ for(const [,img] of html.matchAll(/src="(assets\/[^"]+)"/g))assert(assetFiles.has(img),'missing/case: '+img)
  routes.add(path.split('?')[0])
 }
 assert(page('tra-cuu?q=logistics').includes('7 tài liệu'))
@@ -65,27 +76,125 @@ for(const [path,list] of [['tin-tuc','stories'],['thong-bao','notices']]){
  const entries=vm.runInContext(list,sandbox)
  assert.equal(entries.length,path==='tin-tuc'?5:7)
  assert.equal(new Set(entries.map(e=>e.source)).size,entries.length)
+ assert.equal(new Set(entries.map(e=>e.id)).size,entries.length)
  entries.forEach((entry,i)=>{
-  const detail=page(path+'/'+i)
+  assert.equal(entry.legacyId,i)
+  const bySlug=page(path+'/'+entry.id)
+  const byLegacy=page(path+'/'+entry.legacyId)
+  assert.equal(bySlug,byLegacy,path+'/'+entry.id)
   assert(/^(lic\.)?ut\.edu\.vn\//.test(entry.source))
-  assert(detail.includes('https://'+entry.source) && detail.includes(entry.date))
-  if(entry.archive)assert(detail.includes('Tin lưu trữ'))
+  assert(bySlug.includes('https://'+entry.source) && bySlug.includes(entry.date))
+  if(entry.archive)assert(bySlug.includes('Tin lưu trữ'))
   if(entry.pdf){
    assert(/^lic\.ut\.edu\.vn\/wp-content\/uploads\/.+\.pdf$/.test(entry.pdf))
-   assert(detail.includes('https://'+entry.pdf))
+   assert(bySlug.includes('https://'+entry.pdf))
   }
-  if(entry.img)assert(entry.alt && detail.includes('alt="'+entry.alt+'"'))
-  const sidebar=detail.split('<aside class="related">')[1].split('</aside>')[0]
-  assert(!sidebar.includes('#/'+path+'/'+i+'"'))
+  if(entry.img)assert(entry.alt && bySlug.includes('alt="'+entry.alt+'"'))
+  const sidebar=bySlug.split('<aside class="related">')[1].split('</aside>')[0]
+  assert(!sidebar.includes('#/'+path+'/'+entry.id+'"'))
   assert.equal((sidebar.match(/class="next-story"/g)||[]).length,3)
-  assert(page(path).includes('#/'+path+'/'+i))
-  assert.equal(page('').includes('#/'+path+'/'+i),i<3)
+  assert(page(path).includes('#/'+path+'/'+entry.id))
+  assert.equal(page('').includes('#/'+path+'/'+entry.id),i<3)
  })
 }
 const archive=page('thong-bao')
 assert(archive.includes('<h2>Thư viện UTH</h2>') && archive.includes('<h2>Thông báo của trường</h2>'))
 assert.equal((archive.match(/class="notice"/g)||[]).length,7)
 assert.equal((page('tin-tuc').match(/class="notice"/g)||[]).length,3)
+assert(page('thong-bao?year=2025').includes('2 thông báo phù hợp'))
+assert(page('tin-tuc?q=olympic').includes('1 bài viết phù hợp'))
+assert(page('thong-bao/5').includes('đã kết thúc') && page('thong-bao/4').includes('mượn liên thư viện'))
+// Đợt 1: external catalogue links, preserved filters, 8 guides, Turnitin, shared campus/policy data
+const emptyRes=page('tra-cuu?q=khongcotailieu')
+assert(emptyRes.includes('opacthuvien.ut.edu.vn/opac/Oshow.aspx?rdSearchOption=0&amp;txtSearch=khongcotailieu'))
+assert(emptyRes.includes('thuvienso.ut.edu.vn/search?query=khongcotailieu'))
+page('tra-cuu?q=logistics&type=1')
+assert(page('sach/27290').includes('#/tra-cuu?q=logistics&amp;type=1'))
+page('thu-vien-so?type=2&q=kien+truc')
+assert(page('sach/3869').includes('#/thu-vien-so?type=2&amp;q=kien+truc'))
+const guidesHtml=page('huong-dan')
+const servicesHtml=page('dich-vu')
+assert(!servicesHtml.includes('2024.10.16_HD-khai-thac-tai-lieu-tren-OPAC.pdf'))
+for(const d of vm.runInContext('guideDocs',sandbox)){
+ assert(guidesHtml.includes('https://'+d.url),d.url)
+}
+const turnitin=page('kiem-tra')
+assert(turnitin.includes('Turnitin') && turnitin.includes('https://courses.ut.edu.vn/') && turnitin.includes('https://support.ut.edu.vn/'))
+for(const i of [0,1,2]){
+ const bHtml=page('co-so/'+i)
+ assert.equal((bHtml.match(/Lịch minh họa/g)||[]).length,1,'co-so/'+i)
+ assert(bHtml.includes('Xem bản đồ') && bHtml.includes('Quầy và khu phục vụ'))
+ const bText=bHtml.replace(/<svg[\s\S]*?<\/svg>/g,'')
+ assert(!/\b(261|84|322)\b|40 máy|22 máy|27 máy/.test(bText),'unconfirmed seat/pc count in co-so/'+i)
+}
+// Đợt 2: 6 DSpace communities, grouped open resources, history, center units
+const dsHtml=page('thu-vien-so')
+for(const [,url] of vm.runInContext('dspaceCommunities',sandbox)){
+ assert(dsHtml.includes('https://'+url),url)
+}
+const openHtml=page('tai-nguyen-mo')
+assert(openHtml.includes('<h2>Nguồn tiếng Việt</h2>') && openHtml.includes('<h2>Nguồn ngoại văn</h2>'))
+for(const r of vm.runInContext('openResources',sandbox)){
+ assert(openHtml.includes('https://'+r.url),r.url)
+}
+for(const bad of ['thuvienpdf.com','nhasachmienphi.com','sachvui.vn','tailieuxanh.com','voer.edu.vn','sachweb.com']){
+ assert(!openHtml.includes(bad),bad)
+}
+const histHtml=page('lich-su')
+assert(histHtml.includes('1991') && histHtml.includes('2021') && histHtml.includes('856/QĐ-ĐHGTVT'))
+const aboutHtml=page('gioi-thieu')
+assert(aboutHtml.includes('Bộ phận Thư viện & Học liệu') && aboutHtml.includes('Bộ phận Hạ tầng & Dịch vụ CNTT'))
+assert(!/0359039034|0945 789 894|0355159459|0989\.720\.549/.test(aboutHtml))
+assert(page('').includes('shortcut'))
+assert.equal((page('').match(/class="notice"/g)||[]).length,3)
+assert.equal((page('').match(/class="story"/g)||[]).length,3)
 assert(page('ho-tro').includes('Mở tại Thư viện số'))
+for(const r of ['','tra-cuu','gioi-thieu','cong-tac-vien']){
+ const h=page(r)
+ assert(h.includes('class="fab-support"') && h.includes('https://support.ut.edu.vn/'),r)
+}
+const homeHtml=page('')
+assert(homeHtml.includes('https://www.facebook.com/') && homeHtml.includes('https://www.youtube.com/'))
+assert(homeHtml.includes('https://support.ut.edu.vn/'))
+assert.equal((homeHtml.match(/class="campus-card"/g)||[]).length,3)
+assert(homeHtml.includes('M13.5 21v-8.2') && homeHtml.includes('M21.6 7.2'))
+for(const [name,,logo] of vm.runInContext('partners',sandbox)){
+ assert(fs.existsSync('assets/'+logo),'assets/'+logo)
+ assert(homeHtml.includes('assets/'+logo) && page('gioi-thieu').includes('assets/'+logo),name)
+}
+for(const r of ['ho-tro-nghiep-vu','ho-tro-tu-van','lap-trinh-phan-mem','thu-vien-dien-tu','quan-tri-he-thong-thong-tin']){
+ const h=page(r)
+ assert.equal((h.match(/<h1>/g)||[]).length,1,r)
+ assert(!/Không tìm thấy trang|undefined|NaN/.test(h),r)
+}
+const contactHtml=page('lien-he')
+assert(contactHtml.includes('https://www.facebook.com/') && contactHtml.includes('https://www.youtube.com/'))
+assert(contactHtml.includes('M13.5 21v-8.2') && contactHtml.includes('M21.6 7.2'))
+const volHtml=page('cong-tac-vien')
+for(const g of vm.runInContext('volunteerYears',sandbox)){
+ assert(volHtml.includes('<h2>Năm '+g.year+'</h2>'),g.year)
+ for(const [name] of g.members)assert(volHtml.includes(name),name)
+}
+assert.equal((volHtml.match(/class="volunteer-contacts"/g)||[]).length,12)
+assert(!volHtml.split('<h2>Năm ')[1].includes('<img'))
+for(const r of ['gioi-thieu','dich-vu','tai-nguyen','co-so-du-lieu','tai-nguyen-mo']){
+ const h=page(r)
+ assert(h.includes('class="icon-badge"') && !h.includes('undefined'),r)
+}
+// Linux case-sensitive asset check for index.html and font CSS, plus Vercel config and #main fallback
+const indexHtml=fs.readFileSync('index.html','utf8')
+for(const [,ref] of indexHtml.matchAll(/(?:href|src)="\.\/([^"]+)"/g)){
+ assert(ref.startsWith('assets/')?assetFiles.has(ref):fs.existsSync(ref),'index ref: '+ref)
+}
+const fontCss=fs.readFileSync('assets/fonts/styles.css','utf8')
+for(const [,file] of fontCss.matchAll(/url\(\.\/([^)]+)\)/g)){
+ assert(assetFiles.has('assets/fonts/'+file),'font missing/case: '+file)
+}
+const vercelCfg=JSON.parse(fs.readFileSync('vercel.json','utf8'))
+assert(vercelCfg.outputDirectory==='.')
+assert(Array.isArray(vercelCfg.redirects) && !vercelCfg.redirects.some(r=>r.source==='/'||new RegExp('^'+r.source.replace(':path','')+'$').test('/')))
+sandbox.location.hash='#main'
+const mainFallback=vm.runInContext('render(); utility()+header()+renderPage()+footer()',sandbox)
+assert(mainFallback.includes('<h1>Tra cứu tài liệu</h1>') && !mainFallback.includes('Không tìm thấy trang'))
 console.log('Passed:',routes.size,'pages,',paths.size,'URLs. Local images and catalogue filters verified.')
 
