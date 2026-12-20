@@ -2,8 +2,7 @@ const libraryMotion=(()=>{
  const active=new Map()
  const media=typeof window.matchMedia==='function'?window.matchMedia('(prefers-reduced-motion: reduce)'):null
  const ease='cubic-bezier(.22,1,.36,1)'
- let observer,resize,autoObserver,autoEvents,glideFrame=0
- const autoplay=new Map()
+ let observer,resize,arrowObserver,photoObserver,photoTimer
  const enabled=()=>media&&!media.matches
  function interrupt(root){
   for(const [el,animation] of active){
@@ -11,11 +10,9 @@ const libraryMotion=(()=>{
   }
  }
  function clear(){
-  autoObserver?.disconnect()
-  autoEvents?.abort()
-  for(const state of autoplay.values())clearTimeout(state.timer)
-  autoplay.clear()
-  cancelGlide()
+  arrowObserver?.disconnect()
+  photoObserver?.disconnect()
+  if(photoTimer)clearInterval(photoTimer)
   observer?.disconnect()
   resize?.disconnect()
   for(const animation of active.values())animation.cancel()
@@ -32,17 +29,13 @@ const libraryMotion=(()=>{
   animation.finished.catch(()=>{}).finally(()=>{if(active.get(el)===animation)active.delete(el)})
   return animation
  }
- function syncPill(group){
-  const selected=group.querySelector('[aria-pressed=true]')
-  if(!selected)return
-  group.style.setProperty('--pill-x',selected.offsetLeft+'px')
-  group.style.setProperty('--pill-y',selected.offsetTop+'px')
-  group.style.setProperty('--pill-width',selected.offsetWidth+'px')
-  group.style.setProperty('--pill-height',selected.offsetHeight+'px')
-  group.classList.add('motion-ready')
- }
  function switchers(){
-  document.querySelectorAll('.switcher').forEach(syncPill)
+  const group=document.querySelector('.discovery .switcher')
+  const selected=group?.querySelector('[aria-pressed=true]')
+  if(!selected)return
+  group.style.setProperty('--tab-x',selected.offsetLeft+'px')
+  group.style.setProperty('--tab-width',selected.offsetWidth+'px')
+  group.classList.add('motion-ready')
  }
  function books(){
   const shelf=document.querySelector('.shelf')
@@ -53,7 +46,7 @@ const libraryMotion=(()=>{
    const box=el.getBoundingClientRect()
    return box.right>rect.left+12&&box.left<rect.right-12
   })
-  cards.forEach((el,i)=>play(el,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],{duration:460,delay:Math.min(i,5)*45,fill:'backwards'}))
+  cards.forEach((el,i)=>play(el,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,delay:Math.min(i,5)*24,fill:'backwards'}))
  }
  function captureShelf(){
   const shelf=document.querySelector('.shelf')
@@ -64,7 +57,7 @@ const libraryMotion=(()=>{
  function shelf(previousHeight){
   const el=document.querySelector('.shelf')
   const height=el.getBoundingClientRect().height
-  if(Math.abs(height-previousHeight)>2)play(el,[{height:previousHeight+'px'},{height:height+'px'}],{duration:320})
+  if(Math.abs(height-previousHeight)>2)play(el,[{height:previousHeight+'px'},{height:height+'px'}],{duration:240})
   books()
  }
  function campus(){
@@ -74,10 +67,10 @@ const libraryMotion=(()=>{
   if(rect.top>=innerHeight||rect.bottom<=0)return
   interrupt(panel)
   const image=panel.querySelector('img'),text=panel.querySelector('div')
-  play(text,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:420})
+  play(text,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:280})
   if(image){
    image.loading='eager'
-   const reveal=()=>play(image,[{opacity:.3,clipPath:'inset(0 8% 0 0 round 14px)'},{opacity:1,clipPath:'inset(0 0% 0 0 round 14px)'}],{duration:620})
+   const reveal=()=>play(image,[{opacity:.3,clipPath:'inset(0 8% 0 0 round 14px)'},{opacity:1,clipPath:'inset(0 0% 0 0 round 14px)'}],{duration:380})
    if(image.complete)reveal()
    else image.decode().then(reveal).catch(()=>{})
   }
@@ -87,120 +80,44 @@ const libraryMotion=(()=>{
   layer.className='photo-layer'
   layer.innerHTML=html
   container.append(layer)
-  const animation=play(layer,[{opacity:0},{opacity:1}],{duration:1200})
+  const animation=play(layer,[{opacity:0},{opacity:1}],{duration:1250,easing:'ease-in-out'})
   const settle=()=>{if(layer.isConnected&&container.lastElementChild===layer)for(const old of [...container.children])if(old!==layer)old.remove()}
   if(animation)animation.finished.then(settle).catch(()=>{})
   else settle()
  }
- function glide(target,duration=1050){
-  const el=document.querySelector('.shelf')
-  if(!el)return
-  cancelGlide()
-  const from=el.scrollLeft,to=Math.max(0,Math.min(target,el.scrollWidth-el.clientWidth))
-  if(!enabled()){el.scrollLeft=to;return}
-  const started=performance.now()
-  const step=now=>{
-   if(!el.isConnected){glideFrame=0;return}
-   const t=Math.min(1,(now-started)/duration),e=t*t*t*(t*(t*6-15)+10)
-   el.scrollLeft=from+(to-from)*e
-   if(t<1)glideFrame=requestAnimationFrame(step)
-   else glideFrame=0
-  }
-  glideFrame=requestAnimationFrame(step)
- }
- function cancelGlide(){
-  if(glideFrame)cancelAnimationFrame(glideFrame)
-  glideFrame=0
- }
- function updateAuto(state){
-  const button=state.root.querySelector('[data-auto]')
-  const paused=state.paused||!enabled()
-  button.setAttribute('aria-pressed',String(paused))
-  button.setAttribute('aria-label',(paused?'Phát tự động ':'Tạm dừng ')+state.label)
-  button.title=button.getAttribute('aria-label')
-  button.classList.toggle('paused',paused)
- }
- function scheduleAuto(state){
-  clearTimeout(state.timer)
-  if(state.paused||state.hover||!state.visible||document.hidden||!enabled())return
-  state.timer=setTimeout(()=>{
-   if(document.querySelector('dialog[open]')||document.body.classList.contains('expanded')){scheduleAuto(state);return}
-   state.advance()
-   scheduleAuto(state)
-  },state.delay)
- }
- function pause(kind){
-  const state=autoplay.get(kind)
-  if(!state)return
-  state.paused=true
-  state.root.querySelector('[data-auto]').dataset.paused='true'
-  clearTimeout(state.timer)
-  if(kind==='shelf')cancelGlide()
-  updateAuto(state)
- }
- function startAuto(){
-  autoEvents=new AbortController()
-  const signal=autoEvents.signal
-  autoObserver=new IntersectionObserver(entries=>{
-   for(const entry of entries){
-    const state=[...autoplay.values()].find(s=>s.root===entry.target)
-    if(!state)continue
-    state.visible=entry.isIntersecting&&entry.intersectionRatio>=.2
-    scheduleAuto(state)
-   }
+ function startSlideshow(){
+  const hero=document.querySelector('.hero')
+  if(!hero)return
+  photoObserver=new IntersectionObserver(([entry])=>{
+   clearInterval(photoTimer)
+   if(entry.intersectionRatio<.2)return
+   photoTimer=setInterval(()=>{
+    if(document.hidden||hero.matches(':focus-within')||hero.querySelector('.photo-caption:hover'))return
+    if(document.querySelector('dialog[open]')||document.body.classList.contains('expanded'))return
+    showPhoto((slide+1)%campuses.length,true)
+   },4500)
   },{threshold:.2})
-  const configurations=[
-   ['hero','.hero','trình chiếu ảnh',6800,()=>{
-    document.querySelector('[data-op="next"]').dispatchEvent(new CustomEvent('click',{bubbles:true,detail:{autoplay:true}}))
-   }],
-   ['shelf','.discovery','kệ học liệu',4200,state=>{
-    const el=document.querySelector('.shelf'),end=el.scrollWidth-el.clientWidth
-    if(end<=2)return
-    const step=el.children[1].offsetLeft-el.children[0].offsetLeft
-    if(el.scrollLeft>=end-2)state.direction=-1
-    if(el.scrollLeft<=2)state.direction=1
-    glide(el.scrollLeft+step*state.direction)
-   }]
-  ]
-  for(const [kind,selector,label,delay,advance] of configurations){
-   const root=document.querySelector(selector),button=root?.querySelector('[data-auto]')
-   if(!button)continue
-   const state={root,label,delay,advance:()=>advance(state),paused:button.dataset.paused==='true',hover:root.matches(':hover'),visible:false,direction:1}
-   autoplay.set(kind,state)
-   if(kind==='shelf')root.querySelector('.shelf').classList.add('auto-carousel')
-   button.addEventListener('click',()=>{
-    state.paused=!state.paused
-    button.dataset.paused=String(state.paused)
-    updateAuto(state)
-    scheduleAuto(state)
-   },{signal})
-   root.addEventListener('pointerenter',()=>{state.hover=true;clearTimeout(state.timer)},{signal,passive:true})
-   root.addEventListener('pointerleave',()=>{state.hover=false;scheduleAuto(state)},{signal,passive:true})
-   root.addEventListener('focusin',e=>{if(!e.target.closest('[data-auto]'))pause(kind)},{signal})
-   root.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-auto]'))pause(kind)},{signal,passive:true})
-   if(kind==='shelf')root.addEventListener('wheel',()=>pause(kind),{signal,passive:true})
-   updateAuto(state)
-   autoObserver.observe(root)
-  }
-  document.addEventListener('visibilitychange',()=>{
-   if(document.hidden)cancelGlide()
-   for(const state of autoplay.values())scheduleAuto(state)
-  },{signal})
+  photoObserver.observe(hero)
  }
 
  function init(enter=true){
   if(!document.querySelectorAll)return
-  switchers()
-  resize=new ResizeObserver(switchers)
-  document.querySelectorAll('.switcher').forEach(el=>resize.observe(el))
-  document.fonts?.ready.then(()=>{if(document.querySelector('.switcher'))switchers()})
-  startAuto()
+  const tabs=document.querySelector('.discovery .switcher')
+  if(tabs){
+   switchers()
+   resize=new ResizeObserver(switchers)
+   resize.observe(tabs)
+   arrowObserver=new IntersectionObserver(([entry])=>{
+    entry.target.classList.toggle('below-view',!entry.isIntersecting)
+   },{rootMargin:'0px 0px -128px'})
+   arrowObserver.observe(document.querySelector('.arrows'))
+   document.fonts?.ready.then(switchers)
+  }
   if(!enabled())return
+  startSlideshow()
   if(enter&&document.querySelector('.campus-detail'))campus()
   if(enter){
-   play(document.querySelector('.hero-copy'),[{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'translateY(0)'}],{duration:700})
-   play(document.querySelector('.hero-search'),[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{duration:600,delay:100,fill:'backwards'})
-   play(document.querySelector('.hero .slides'),[{opacity:0},{opacity:1}],{duration:500,delay:180,fill:'backwards'})
+   play(document.querySelector('.hero-copy'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:300})
   }
   observer=new IntersectionObserver(entries=>{
    for(const entry of entries){
@@ -215,7 +132,7 @@ const libraryMotion=(()=>{
     }else if(el.matches('.hours')){
      play(el.querySelector('.heading'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}])
      campus()
-    }else play(el,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'translateY(0)'}],{duration:560})
+    }else play(el,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:320})
    }
   },{threshold:.1,rootMargin:'0px 0px -20px 0px'})
   document.querySelectorAll('.discovery,.resources,.topics,.hours,.updates,.homepage .partners-grid').forEach(el=>{
@@ -228,5 +145,5 @@ const libraryMotion=(()=>{
    if(el.contains(e.target)){animation.cancel();active.delete(el)}
   }
  })
- return {init,clear,switchers,captureShelf,shelf,campus,photo,glide,pause}
+ return {init,clear,switchers,captureShelf,shelf,campus,photo}
 })()

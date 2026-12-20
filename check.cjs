@@ -14,7 +14,7 @@ function listAssets(dir){
 const assetFiles=new Set(listAssets('assets'))
 const src=['assets/icons.js','data.js','pages.js','motion.js','app.js'].map(name=>fs.readFileSync(name,'utf8')).join('\n')
 const classes=new Set()
-const sandbox = {URLSearchParams,console,localStorage:{getItem:()=>null},window:{addEventListener(){},scrollTo(){},scrollY:0},location:{hash:''},document:{addEventListener(){},body:{classList:{remove(){},toggle(k,on){if(on)classes.add(k);else classes.delete(k)}}},querySelector(k){return k==='#booking'?null:{close(){},focus(){},textContent:''}}}}
+const sandbox = {URLSearchParams,console,localStorage:{getItem:()=>null},window:{addEventListener(){},scrollTo(){},scrollY:0},location:{hash:''},document:{addEventListener(){},body:{classList:{remove(){},toggle(k,on){if(on)classes.add(k);else classes.delete(k)}}},querySelector(k){return k==='#booking'?null:{style:{setProperty(){},removeProperty(){}},close(){},focus(){},textContent:''}}}}
 vm.createContext(sandbox)
 vm.runInContext(src,sandbox)
 function page(path){
@@ -213,7 +213,12 @@ for(const [i,c] of vm.runInContext('campuses',sandbox).entries()){
  const panel=vm.runInContext('campusPanel('+i+')',sandbox)
  assert(panel.includes(c.address)&&panel.includes('dat-phong?campus='+i)&&panel.includes(c.start))
 }
-assert.equal((bottom.match(/class="social-btn"/g)||[]).length,3)
+assert.equal((bottom.match(/class="social-btn"/g)||[]).length,1)
+assert.equal((bottom.match(/href="mailto:/g)||[]).length,1)
+assert.equal((bottom.match(/href="tel:/g)||[]).length,1)
+assert(homeHtml.match(/class="search-prompts"[^]*?<\/div>/)[0].includes('href="#/kiem-tra"'))
+assert(!emptyRes.includes('name="sort"'))
+assert(emptyRes.indexOf('Xóa tìm kiếm')<emptyRes.indexOf('Dịch vụ liên quan'))
 for(const [name,,logo] of vm.runInContext('partners',sandbox)){
  assert(fs.existsSync('assets/'+logo),'assets/'+logo)
  assert(homeHtml.includes('assets/'+logo) && page('gioi-thieu').includes('assets/'+logo),name)
@@ -229,19 +234,23 @@ assert(contactHtml.includes('aria-label="') && contactHtml.includes('mailto:lic@
 const volHtml=page('cong-tac-vien')
 for(const g of vm.runInContext('volunteerYears',sandbox)){
  assert(volHtml.includes('<h2>Năm '+g.year+'</h2>'),g.year)
- for(const [name] of g.members){
-  const card=volHtml.split('<h3>'+name+'</h3>')[1]?.split('</div></div>')[0]
-  assert(card?.includes('href="mailto:lic@ut.edu.vn"') && card.includes('aria-label="Email liên hệ '+name+'"'),name)
-  assert(card.includes('href="tel:02835126169"') && card.includes('aria-label="Điện thoại liên hệ '+name+'"'),name)
-  assert.equal((card.match(/<a /g)||[]).length,2,name)
+ for(const [name,,role,campus] of g.members){
+  const member=volHtml.split('<h3>'+name+'</h3>')[1]?.split('</li>')[0]
+  assert(member?.includes(role)&&member.includes(campus),name)
  }
 }
-assert.equal((volHtml.match(/class="volunteer-contacts"/g)||[]).length,12)
+const rosterIntro=volHtml.split('class="volunteer-intro"')[1].split('</section>')[0]
+assert(rosterIntro.includes('href="mailto:lic@ut.edu.vn"')&&rosterIntro.includes('href="tel:02835126169"'))
+assert(!volHtml.includes('volunteer-contacts'))
 assert(!volHtml.split('<h2>Năm ')[1].includes('<img'))
 for(const r of ['gioi-thieu','dich-vu','tai-nguyen','co-so-du-lieu','tai-nguyen-mo']){
  const h=page(r)
- assert(h.includes('class="icon-badge"') && !h.includes('undefined'),r)
+ assert(!h.includes('class="icon-badge"') && !h.includes('undefined'),r)
 }
+const databaseHtml=page('co-so-du-lieu')
+const sources=vm.runInContext('databaseGroups.flatMap(g=>g[2])',sandbox)
+assert.equal(sources.length,12)
+for(const [name,,url] of sources)assert(databaseHtml.includes('https://'+url+'"')&&databaseHtml.includes(name),name)
 // Linux case-sensitive asset check for index.html and font CSS, plus Vercel config and #main fallback
 const indexHtml=fs.readFileSync('index.html','utf8')
 for(const [,ref] of indexHtml.matchAll(/(?:href|src)="\.\/([^"]+)"/g)){

@@ -36,7 +36,7 @@ const legacyRoutes = {
  'quan-ly-he-thong-hoc-thi-va-ho-tro-truc-tuyen':'truc-tuyen'
 }
 const types = ['Tất cả','Sách in','Giáo trình số','Luận văn','Tạp chí']
-const fields = ['Tất cả trường','Nhan đề','Tác giả','Chủ đề','Mã tài liệu']
+const fields = ['Mọi trường','Nhan đề','Tác giả','Chủ đề','Mã tài liệu']
 const siteInfo = {
  email:'lic@ut.edu.vn',
  phone:'(028) 35.126.169',
@@ -48,7 +48,7 @@ const siteInfo = {
  licFacebook:'www.facebook.com/Trung-tâm-Thông-tin-Thư-viện-ĐH-GTVT-TPHCM-112032271545859/',
  facebookUrl:'www.facebook.com/TruongDHGiaothongvantaiTPHCM',
  youtubeUrl:'www.youtube.com/TruongDHGiaothongvantaiTPHCM',
- hoursNote:'Lịch minh họa, chờ trường xác nhận giờ từng buổi và ngày nghỉ. Không dùng để hẹn bạn đọc.',
+ hoursNote:'Lịch minh họa, chưa được trường xác nhận. Vui lòng liên hệ thư viện trước khi đến.',
  policyNote:'Hạn mượn, số lượng và mức phạt đang chờ trường xác nhận văn bản hiện hành. Thao tác đặt mượn và gia hạn 7 ngày chỉ dùng để thử giao diện.',
  sources:{
   rules:'lic.ut.edu.vn/noi-quy-thu-vien-2/',
@@ -204,19 +204,27 @@ const stories = [
  {"id": "giai-ba-eureka-2026", "legacyId": 3, "date": "14/12/2026", "title": "Đề tài về thời điểm khởi hành của tàu thuyền đoạt giải Ba Euréka 2026", "lead": "Nhóm sinh viên UTH giành giải Ba lĩnh vực Kỹ thuật công nghệ tại kỳ thi nghiên cứu khoa học sinh viên Euréka lần thứ 28.", "body": "Từ thực tế vận tải đường thủy ở Đồng bằng sông Cửu Long, nhóm xây dựng hệ thống giúp người vận hành phương tiện chọn thời điểm khởi hành.", "source": "ut.edu.vn/tin-tuc-su-kien/uth-khep-lai-hanh-trinh-eureka-2026-voi-dau-an-giai-ba-va-nhung-thanh-tich-dang-tu-hao-29698.html", "img": "news/story78", "alt": "Nhóm nghiên cứu UTH và thông tin giải Ba Euréka 2026"},
  {"id": "hop-tac-thu-vien-bach-khoa-2025", "legacyId": 4, "date": "09/07/2025", "title": "Thư viện UTH và Bách khoa TP.HCM hợp tác cho mượn tài liệu", "lead": "Ngày 30/06/2025, đại diện thư viện hai trường ký biên bản ghi nhớ về chia sẻ nguồn tài liệu học tập và nghiên cứu.", "body": "Hai đơn vị phối hợp triển khai dịch vụ mượn liên thư viện và cung cấp thông tin cho bạn đọc của cả hai trường.", "source": "lic.ut.edu.vn/trung-tam-thong-tin-thu-vien-uth-va-thu-vien-truong-dai-hoc-bach-khoa-dai-hoc-quoc-gia-tp-hcm-ky-ket-bien-ban-ghi-nho-hop-tac/", "img": "news/story2", "alt": "Đại diện hai thư viện cầm biên bản hợp tác vừa ký"}
 ]
-const databases=[
- ['OPAC UTH','Mục lục tài liệu của trường','opacthuvien.ut.edu.vn/opac/'],
- ['Thư viện số UTH','Tài liệu số và bộ sưu tập nội sinh','thuvienso.ut.edu.vn/home'],
- ['ProQuest Central','Bài báo và tạp chí đa ngành','www.proquest.com/'],
- ['STINET','Liên kết thông tin khoa học và công nghệ TP.HCM','stinet.gov.vn/'],
- ['STD','Công bố khoa học và công nghệ Việt Nam','nsti.vista.gov.vn/publication.html'],
- ['Nhiệm vụ KH&CN','Tra cứu đề tài nghiên cứu trong nước','nsti.vista.gov.vn/projects.html'],
- ['Ebook UT – XD','Sách điện tử chuyên ngành xây dựng','ebook.ut.edu.vn/'],
- ['Giant Ebook','Sách điện tử tiếng Việt','giantebook.com/'],
- ['VJOL','Tạp chí khoa học Việt Nam trực tuyến','vjol.info.vn/'],
- ['JTST','Tạp chí Khoa học và Công nghệ Giao thông vận tải','jtst.ut.edu.vn/'],
- ['DOAJ','Danh mục tạp chí truy cập mở','doaj.org/'],
- ['OpenStax','Giáo trình mở cho bậc đại học','openstax.org/']
+const databaseGroups=[
+ ['Kho học liệu UTH','Library',[
+  ['OPAC UTH','Mục lục tài liệu của trường','opacthuvien.ut.edu.vn/opac/'],
+  ['Thư viện số UTH','Tài liệu số và bộ sưu tập nội sinh','thuvienso.ut.edu.vn/home']
+ ]],
+ ['Bài báo và tạp chí','DocumentText',[
+  ['ProQuest Central','Bài báo và tạp chí đa ngành','www.proquest.com/'],
+  ['VJOL','Tạp chí khoa học Việt Nam trực tuyến','vjol.info.vn/'],
+  ['JTST','Tạp chí Khoa học và Công nghệ Giao thông vận tải','jtst.ut.edu.vn/'],
+  ['DOAJ','Danh mục tạp chí truy cập mở','doaj.org/']
+ ]],
+ ['Khoa học và công nghệ','Globe',[
+  ['STINET','Liên kết thông tin khoa học và công nghệ TP.HCM','stinet.gov.vn/'],
+  ['STD','Công bố khoa học và công nghệ Việt Nam','nsti.vista.gov.vn/publication.html'],
+  ['Nhiệm vụ KH&CN','Tra cứu đề tài nghiên cứu trong nước','nsti.vista.gov.vn/projects.html']
+ ]],
+ ['Sách điện tử','BookOpen',[
+  ['Ebook UT – XD','Sách điện tử chuyên ngành xây dựng','ebook.ut.edu.vn/'],
+  ['Giant Ebook','Sách điện tử tiếng Việt','giantebook.com/'],
+  ['OpenStax','Giáo trình mở cho bậc đại học','openstax.org/']
+ ]]
 ]
 const dspaceCommunities=[
  ['Báo cáo thực tập','thuvienso.ut.edu.vn/communities/fe1cb199-949e-4c9a-9258-c64e1dea15cd'],
@@ -289,17 +297,6 @@ const volunteerYears=[
   ['Huỳnh Mai N','MN','Hỗ trợ quầy mượn trả','Cơ sở 1 · Võ Oanh']
  ]}
 ]
-const routeIcons={
- 'tra-cuu':'Search','tra-cuu?type=1':'Book','tra-cuu?type=3':'DocumentText','tra-cuu?type=4':'BookOpen','tra-cuu-sach':'Search',
- 'thu-vien-so':'Laptop','tai-nguyen-so':'Laptop','co-so-du-lieu':'Database','tai-nguyen-mo':'Globe','sach-moi':'BookSaved',
- 'muon-tra':'BookOpen','dat-phong':'CalendarCheck','phong-doc':'Library','may-tinh':'Monitor','tap-huan':'Teacher',
- 'xuat-ban':'Book2','nghiep-vu':'Clipboard','bo-sung':'BookBookmark','ban-doc':'Users','ho-tro':'Headphones',
- 'dich-vu':'Grid','huong-dan':'Notebook','cntt':'Sliders','phan-mem':'Monitor','truc-tuyen':'Laptop',
- 'giai-phap':'Globe','website':'Link','quan-tri':'UserCircle','kiem-tra':'DocumentText','phong-lab':'CalendarDays',
- 'du-lieu':'Database','co-so':'Location','noi-quy':'DocumentText','uth':'Building','lich-su':'ClockCircle',
- 'cong-tac-vien':'People','lien-he':'Envelope','gioi-thieu':'InfoCircle','tin-tuc':'Bell','thong-bao':'Bell',
- 'ho-tro-nghiep-vu':'Clipboard','ho-tro-tu-van':'Headphones','lap-trinh-phan-mem':'Monitor','thu-vien-dien-tu':'Laptop','quan-tri-he-thong-thong-tin':'Database'
-}
 const centerUnits=[
  ['Bộ phận Thư viện & Học liệu','Quản lý kho sách in và tài nguyên số, biên mục nghiệp vụ, phát triển nguồn học liệu, tổ chức mượn trả, phòng đọc, phát hành giáo trình và tập huấn bạn đọc.'],
  ['Bộ phận Hạ tầng & Dịch vụ CNTT','Vận hành hạ tầng mạng, phòng máy, website, hệ thống đào tạo trực tuyến, phần mềm quản lý, tài khoản người dùng và dịch vụ quét trùng lặp.']
@@ -329,7 +326,8 @@ const guides={
  'noi-quy':['Nội quy thư viện','Mang theo thẻ sinh viên hoặc thẻ cán bộ, giữ trật tự, để đồ dùng cá nhân đúng nơi quy định và không ghi chú trực tiếp lên sách.','Trả tài liệu đúng hạn, sử dụng phòng đúng khung giờ đã đặt và tôn trọng quyền tác giả khi sao chép tài liệu. Quy định chi tiết về hạn mượn và xử lý vi phạm cần đối chiếu văn bản hiện hành do trường ban hành.','ho-tro','Hỏi đáp']
 }
 const guideGroups={
- services:['muon-tra','phong-doc','may-tinh','tap-huan','bo-sung','nghiep-vu','xuat-ban','ban-doc'],
+ services:['muon-tra','tai-nguyen-so','phong-doc','may-tinh','tap-huan','ban-doc'],
+ professional:['nghiep-vu','xuat-ban','bo-sung'],
  library:['tra-cuu-sach','tai-nguyen-so','muon-tra','phong-doc','may-tinh','tap-huan','xuat-ban','nghiep-vu','bo-sung','ban-doc'],
  it:['phan-mem','truc-tuyen','giai-phap','website','quan-tri','kiem-tra','phong-lab','du-lieu'],
  about:['uth','lich-su','cong-tac-vien','noi-quy']

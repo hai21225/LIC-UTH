@@ -6,7 +6,7 @@ const iso=(d=0,start=new Date())=>{
 const dateText=s=>s.split('-').reverse().join('/')
 const nextOpen=()=>new Date(iso(1)+'T12:00').getDay()?iso(1):iso(2)
 const initial=()=>({loans:[{id:27286,due:iso(6)},{id:27280,due:iso(12)}],saved:[],holds:[],rooms:[],messages:[]})
-let route,id,p,slide=1,state=initial(),timer,memoryOnly=false
+let route,id,p,slide=1,selectedCampus=1,state=initial(),timer,memoryOnly=false
 const validDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&iso(0,s+'T12:00')===s
 const validRecords={
  saved:id=>bookById.has(id),
@@ -73,7 +73,7 @@ function rememberView(){
  views.set(viewKey,{
   html:$('#main').innerHTML,
   fields:[...$('#main').querySelectorAll('input,textarea')].map(el=>[el.value,el.checked]),
-  y:window.scrollY,x:$('.shelf')?.scrollLeft,slide,shelfGroup,
+  y:window.scrollY,x:$('.shelf')?.scrollLeft,slide,selectedCampus,shelfGroup,
   focus:document.activeElement?.closest('a')?.getAttribute('href')
  })
 }
@@ -82,6 +82,10 @@ function restoreView(view){
  $('#main').innerHTML=view.html
  $('#main').querySelectorAll('input,textarea').forEach((el,i)=>{if(view.fields[i]){el.value=view.fields[i][0];el.checked=view.fields[i][1]}})
  slide=view.slide
+ if(!route){
+  selectedCampus=view.selectedCampus
+  $('#photo').innerHTML=campusPhoto(slide)
+ }
  shelfGroup=view.shelfGroup
  requestAnimationFrame(()=>{
   restoring=false
@@ -109,7 +113,6 @@ function updateArrows(){
  const last=cards.findLastIndex(c=>c.getBoundingClientRect().left<bounds.right-12)
  const atStart=first===0,atEnd=last===cards.length-1
  $('.arrows').hidden=atStart&&atEnd
- if($('[data-auto="shelf"]'))$('[data-auto="shelf"]').hidden=atStart&&atEnd
  for(const [op,off] of [['back',atStart],['forth',atEnd]]){
   const button=$('[data-op="'+op+'"]')
   button.setAttribute('aria-disabled',off)
@@ -124,6 +127,24 @@ function press(op,index){
 function go(to){
  if(location.hash==='#/'+to)render()
  else location.hash='/'+to
+}
+function setPageLight(path){
+ const style=$('#main').style
+ const colors=['--mint-at','--sky-at','--sand-at']
+ if(!path||path==='tai-nguyen'){
+  colors.forEach(name=>style.removeProperty(name))
+  return
+ }
+ // Keep the three colors in separate zones and stable across filters and history.
+ let seed=0
+ for(const c of path)seed=(seed*31+c.charCodeAt(0))>>>0
+ const zones=[
+  `${seed%18}% ${(seed>>>5)%26}%`,
+  `${38+(seed>>>10)%25}% ${(seed>>>16)%35-16}%`,
+  `${84+(seed>>>22)%17}% ${seed>>>27}%`
+ ]
+ if(seed%2)zones.reverse()
+ colors.forEach((name,i)=>style.setProperty(name,zones[(seed+i)%3]))
 }
 function render(keepScroll=false){
  restoring=false
@@ -149,8 +170,9 @@ function render(keepScroll=false){
  $('#modal').close()
  document.body.classList.remove('expanded')
  document.body.classList.toggle('homepage',!route)
+ setPageLight(path)
  $('#header').innerHTML=header()
- slide=1
+ slide=selectedCampus
  shelfGroup=0
  $('#main').innerHTML=renderPage()
  if(!route&&$('.shelf')?.addEventListener){
@@ -267,11 +289,18 @@ window.addEventListener('storage',e=>{
  else refreshSaved()
  if($('#booking'))updateSlots()
 })
+function showPhoto(index,automatic=false){
+ slide=index
+ const request=++photoRequest,img=new Image()
+ img.onload=()=>{if(request===photoRequest&&$('#photo'))libraryMotion.photo(campusPhoto(index))}
+ img.src='assets/cs'+(index+1)+(innerWidth<=767?'-preview':'')+'.jpg'
+ $('#photo-label').setAttribute('aria-live',automatic?'off':'polite')
+ $('#photo-label').innerHTML=photoLabel(index)
+}
 document.addEventListener('click',e=>{
  const target=e.target
  const control=target.closest('[data-op]'), group=target.closest('.navgroup')
  const [op,value]=control?.dataset.op.split(':')||[],n=Number(value),b=bookById.get(n)
- const automatic=e.detail?.autoplay===true
  closeMenus(group)
  if(document.body.classList.contains('expanded')&&!target.closest('#nav,.mobile'))mobile(false)
  document.querySelectorAll('.picker[open]').forEach(el=>{if(!el.contains(target))el.open=false})
@@ -323,25 +352,15 @@ document.addEventListener('click',e=>{
  case 'advanced':advanced();break
  case 'close':$('#modal').close();break
  case 'branch':go('co-so/'+n);break
- case 'campus':case 'prev':case 'next':
-  if(!automatic)libraryMotion.pause('hero')
-  slide=op==='campus'?n:(slide+(op==='next'?1:-1)+campuses.length)%campuses.length
-  press('campus',slide)
-  const request=++photoRequest,selected=slide,img=new Image()
-  img.onload=()=>{if(request!==photoRequest||!$('#photo'))return;libraryMotion.photo(campusPhoto(selected))}
-  img.src='assets/cs'+(slide+1)+(innerWidth<=767?'-preview':'')+'.jpg'
-  $('#photo-label').setAttribute('aria-live',automatic?'off':'polite')
-  $('#photo-label').innerHTML=photoLabel(slide)
-  $('#campus-panel').setAttribute('aria-live',automatic?'off':'polite')
-  $('#campus-panel').innerHTML=campusPanel(slide)
+ case 'campus':
+  if(n!==slide)showPhoto(n)
+  selectedCampus=n
+  press('campus',n)
+  $('#campus-panel').innerHTML=campusPanel(n)
   libraryMotion.campus()
-  $('.shortcut a[href^="#/dat-phong"]').href='#/dat-phong?campus='+slide
-  const hours=$('.shortcut a[data-hours],.shortcut a[href^="#/co-so/"]')
-  hours.href='#/co-so/'+slide
-  $('.shortcut a[href^="#/co-so/"]').dataset.hours='true'
+  $('#search-suggestions').innerHTML=searchSuggestions($('#search [name=q]').value)
   break
  case 'shelf':{
-  libraryMotion.pause('shelf')
   const previousHeight=libraryMotion.captureShelf()
   shelfGroup=n
   press(op,n)
@@ -355,10 +374,9 @@ document.addEventListener('click',e=>{
   break
  }
  case 'back':case 'forth':{
-  libraryMotion.pause('shelf')
   const el=$('.shelf')
   const step=el.children[1].offsetLeft-el.children[0].offsetLeft
-  libraryMotion.glide(el.scrollLeft+(op==='back'?-1:1)*step*Math.max(1,Math.floor(el.clientWidth/step)),850)
+  el.scrollBy({left:(op==='back'?-1:1)*step*Math.max(1,Math.floor(el.clientWidth/step)),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   break
  }
  case 'save':{
@@ -491,5 +509,8 @@ window.addEventListener('scroll',updateScroll,{passive:true})
 updateScroll()
 window.addEventListener('hashchange',()=>{rememberView();render()})
 window.addEventListener('resize',()=>{updateArrows();if(innerWidth>1023&&document.body.classList.contains('expanded'))mobile(false)})
+window.matchMedia?.('(min-width: 768px)').addEventListener('change',e=>{
+ document.querySelectorAll('.footer-links').forEach(group=>group.open=e.matches)
+})
 render()
 
