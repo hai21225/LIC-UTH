@@ -10,7 +10,7 @@ const styles=[]
 for(const folder of ['@fontsource-variable/source-serif-4','@fontsource/be-vietnam-pro']){
  const src='node_modules/'+folder+'/'
  fs.copyFileSync(src+'LICENSE','assets/fonts/'+folder.split('/')[1]+'.txt')
- for(const weight of folder.includes('variable')?['wght']:[400,500,600,700]){
+ for(const weight of folder.includes('variable')?['wght','wght-italic']:[400,500,600,700]){
   const blocks=fs.readFileSync(src+weight+'.css','utf8').split('/* ').slice(1)
   for(const block of blocks.filter(b=>/-latin-|-vietnamese-/.test(b))){
    const file=block.match(/files\/([\w-]+\.woff2)/)[1]

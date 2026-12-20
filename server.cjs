@@ -5,7 +5,7 @@ const mime={html:'text/html',css:'text/css',js:'text/javascript',jpg:'image/jpeg
 http.createServer((req,res)=>{
  const url=req.url.split('?')[0]
  const name=url==='/'?'index.html':url.slice(1)
- if(!/^(index\.html|styles\.css|(?:data|pages|app)\.js|assets\/[\w/-]+\.(?:png|jpg|js|woff2|css))$/.test(name)){
+ if(!/^(index\.html|styles\.css|(?:data|pages|motion|app)\.js|assets\/[\w/-]+\.(?:png|jpg|js|woff2|css))$/.test(name)){
    res.writeHead(404);return res.end()
  }
  fs.readFile(path.join(__dirname,name),(err,file)=>{

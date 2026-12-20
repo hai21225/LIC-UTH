@@ -67,9 +67,9 @@ function withParams(to,obj,base=p){
  return to+(params.size?'?'+params:'')
 }
 const views=new Map()
-let viewKey='',shelfGroup=0,photoRequest=0,shelfObserver
+let viewKey='',shelfGroup=0,photoRequest=0,shelfObserver,restoring=false
 function rememberView(){
- if(!$('#main')?.querySelectorAll)return
+ if(restoring||!$('#main')?.querySelectorAll)return
  views.set(viewKey,{
   html:$('#main').innerHTML,
   fields:[...$('#main').querySelectorAll('input,textarea')].map(el=>[el.value,el.checked]),
@@ -78,11 +78,13 @@ function rememberView(){
  })
 }
 function restoreView(view){
+ restoring=true
  $('#main').innerHTML=view.html
  $('#main').querySelectorAll('input,textarea').forEach((el,i)=>{if(view.fields[i]){el.value=view.fields[i][0];el.checked=view.fields[i][1]}})
  slide=view.slide
  shelfGroup=view.shelfGroup
  requestAnimationFrame(()=>{
+  restoring=false
   refreshSaved()
   if($('#booking'))updateSlots()
   if($('.shelf')){$('.shelf').scrollLeft=view.x;bindShelf()}
@@ -124,6 +126,7 @@ function go(to){
  else location.hash='/'+to
 }
 function render(keepScroll=false){
+ restoring=false
  libraryMotion.clear()
  shelfObserver?.disconnect()
  photoRequest++
@@ -478,6 +481,11 @@ document.addEventListener('focusin',e=>{
 function updateScroll(){
  document.body.classList.toggle('pinned',window.scrollY>36)
  document.body.classList.toggle('show-top',window.scrollY>260)
+ const root=document.documentElement
+ if(root?.style){
+  const max=Math.max(1,(root.scrollHeight||1)-(window.innerHeight||0))
+  root.style.setProperty('--scroll-p',Math.min(1,Math.max(0,window.scrollY/max)).toFixed(4))
+ }
 }
 window.addEventListener('scroll',updateScroll,{passive:true})
 updateScroll()

@@ -123,7 +123,7 @@ function home(){
  <div class="finder">
  <div class="hero-copy"><div class="eyebrow">Trường Đại học Giao thông vận tải TP.HCM</div>
  <h1>Thư viện <em>UTH</em></h1><p class="hero-intro">Tri thức mở lối. Học tập và nghiên cứu.</p>
- </div><div class="hero-search"><span class="search-label">Bạn muốn tìm học liệu nào?</span>
+ </div><div class="hero-search"><span class="search-label sr">Bạn muốn tìm học liệu nào?</span>
  <div class="categories" role="group" aria-label="Loại tài liệu">${types.map((t,i)=>btn('type:'+i,t,'',`aria-pressed="${i===0}"`)).join('')}</div>
  ${searchBox()}
  <div class="search-prompts"><span>Khám phá nhanh</span>${[['Logistics','logistics'],['Công nghệ thông tin','cong nghe thong tin'],['Turnitin','Turnitin']].map(([t,q])=>link('tra-cuu?q='+encodeURIComponent(q),t)).join('')}</div>
@@ -133,19 +133,19 @@ function home(){
  <div class="slides" role="group" aria-label="Điều khiển ảnh cơ sở"><div id="photo-label" aria-live="off">${photoLabel(slide)}</div>${autoButton('hero','trình chiếu ảnh')}${ib('prev','ChevronLeft','Cơ sở trước')}${ib('next','ChevronRight','Cơ sở tiếp theo')}</div>
  </div></section>
  <div class="shortcut"><div class="wrap">${quick.map(([n,t,u])=>link(u==='dat-phong'?u+'?campus='+slide:u==='co-so'?'co-so/'+slide:u,ic(n,30)+t)).join('')}${link('huong-dan',ic('BookBookmark',26)+'Hướng dẫn','guide-shortcut')}</div></div>
- <section class="wrap discovery">
+ <section class="discovery"><div class="wrap">
  <div class="heading"><h2>Khám phá học liệu</h2>${groupButtons(types.slice(1).map((t,i)=>t+' <small>'+[24,8,4,4][i]+'</small>'),'shelf',0,'Duyệt học liệu theo nhóm')}${more(shelfPath(0))}</div>
  <div class="shelf" id="book-shelf" role="region" aria-label="Kệ học liệu" tabindex="0">${shelf(0)}</div>
- <div class="shelf-status"><div class="arrows">${ib('back','ChevronLeft','Học liệu trước')}${ib('forth','ChevronRight','Học liệu tiếp theo')}</div>${autoButton('shelf','kệ học liệu')}<small id="shelf-position" aria-live="off"></small><small id="shelf-note">${shelfNote(0)}</small></div></section>
- <section class="resources"><div class="wrap"><h2>Tài nguyên học tập</h2>
+ <div class="shelf-status"><div class="arrows">${ib('back','ChevronLeft','Học liệu trước')}${ib('forth','ChevronRight','Học liệu tiếp theo')}</div>${autoButton('shelf','kệ học liệu')}<small id="shelf-position" aria-live="off"></small><small id="shelf-note">${shelfNote(0)}</small></div></div></section>
+ <section class="resources"><div class="wrap"><span class="band-kicker">Khai thác học thuật</span><h2>Tài nguyên học tập</h2>
  <div class="learning-links">${learningLinks.map(([n,t,u,desc])=>link(u,ic(n,28)+`<span>${t}<small>${desc}</small></span>`+ic('ArrowRight',17))).join('')}</div>
  </div></section>
- <section class="wrap topics">${heading('Duyệt theo chủ đề','tra-cuu')}<div>${subjects.slice(1).map((s,i)=>link('tra-cuu?subject='+(i+1),s)).join('')}</div></section>
- <section class="wrap band hours">${heading('Cơ sở & giờ mở cửa','co-so',groupButtons(campuses.map(c=>c.name),'campus',slide,'Chọn cơ sở'))}
- <div id="campus-panel" aria-live="polite">${campusPanel(slide)}</div></section>
- <div class="wrap band updates"><section>${heading('Tin thư viện','tin-tuc')}${storyList(stories.filter(x=>x.id==='hop-tac-thu-vien-bach-khoa-2025'))}</section>
- <section>${heading('Thông báo lưu trữ','thong-bao')}${noticeList(notices.filter(x=>['ngay-sach-van-hoa-doc-2026','muon-lien-thu-vien-bach-khoa','khai-thac-co-so-du-lieu-2022'].includes(x.id)))}</section></div>
- <div class="wrap">${partnersBand()}</div>`
+ <section class="topics"><div class="wrap">${heading('Duyệt theo chủ đề','tra-cuu')}<div class="topic-tags">${subjects.slice(1).map((s,i)=>link('tra-cuu?subject='+(i+1),s)).join('')}</div></div></section>
+ <section class="hours"><div class="wrap">${heading('Cơ sở & giờ mở cửa','co-so',groupButtons(campuses.map(c=>c.name),'campus',slide,'Chọn cơ sở'))}
+ <div id="campus-panel" aria-live="polite">${campusPanel(slide)}</div></div></section>
+ <section class="updates"><div class="wrap updates-grid"><section>${heading('Tin thư viện','tin-tuc')}${storyList(stories.filter(x=>x.id==='hop-tac-thu-vien-bach-khoa-2025'))}</section>
+ <section>${heading('Thông báo lưu trữ','thong-bao')}${noticeList(notices.filter(x=>['ngay-sach-van-hoa-doc-2026','muon-lien-thu-vien-bach-khoa','khai-thac-co-so-du-lieu-2022'].includes(x.id)))}</section></div></section>
+ <div class="partners-band"><div class="wrap">${partnersBand()}</div></div>`
 }
 function page(title,html,crumb='',parent=''){
  return `<div class="wrap inside"><div class="crumb">${link('','Trang chủ')} ${ic('ChevronRight',14)} ${parent?link(parent,crumb)+ic('ChevronRight',14):''} <span>${title}</span></div><h1>${title}</h1>${html}</div>`
