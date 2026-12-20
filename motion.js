@@ -2,7 +2,7 @@ const libraryMotion=(()=>{
  const active=new Map()
  const media=typeof window.matchMedia==='function'?window.matchMedia('(prefers-reduced-motion: reduce)'):null
  const ease='cubic-bezier(.22,1,.36,1)'
- let observer,resize,arrowObserver,photoObserver,photoTimer
+ let observer,resize,arrowObserver
  const enabled=()=>media&&!media.matches
  function interrupt(root){
   for(const [el,animation] of active){
@@ -11,8 +11,6 @@ const libraryMotion=(()=>{
  }
  function clear(){
   arrowObserver?.disconnect()
-  photoObserver?.disconnect()
-  if(photoTimer)clearInterval(photoTimer)
   observer?.disconnect()
   resize?.disconnect()
   for(const animation of active.values())animation.cancel()
@@ -70,7 +68,7 @@ const libraryMotion=(()=>{
   play(text,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:280})
   if(image){
    image.loading='eager'
-   const reveal=()=>play(image,[{opacity:.3,clipPath:'inset(0 8% 0 0 round 14px)'},{opacity:1,clipPath:'inset(0 0% 0 0 round 14px)'}],{duration:380})
+   const reveal=()=>play(image,[{opacity:.3,clipPath:'inset(0 8% 0 0 round 10px)'},{opacity:1,clipPath:'inset(0 0% 0 0 round 10px)'}],{duration:380})
    if(image.complete)reveal()
    else image.decode().then(reveal).catch(()=>{})
   }
@@ -85,21 +83,6 @@ const libraryMotion=(()=>{
   if(animation)animation.finished.then(settle).catch(()=>{})
   else settle()
  }
- function startSlideshow(){
-  const hero=document.querySelector('.hero')
-  if(!hero)return
-  photoObserver=new IntersectionObserver(([entry])=>{
-   clearInterval(photoTimer)
-   if(entry.intersectionRatio<.2)return
-   photoTimer=setInterval(()=>{
-    if(document.hidden||hero.matches(':focus-within')||hero.querySelector('.photo-caption:hover'))return
-    if(document.querySelector('dialog[open]')||document.body.classList.contains('expanded'))return
-    showPhoto((slide+1)%campuses.length,true)
-   },4500)
-  },{threshold:.2})
-  photoObserver.observe(hero)
- }
-
  function init(enter=true){
   if(!document.querySelectorAll)return
   const tabs=document.querySelector('.discovery .switcher')
@@ -114,7 +97,6 @@ const libraryMotion=(()=>{
    document.fonts?.ready.then(switchers)
   }
   if(!enabled())return
-  startSlideshow()
   if(enter&&document.querySelector('.campus-detail'))campus()
   if(enter){
    play(document.querySelector('.hero-copy'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:300})

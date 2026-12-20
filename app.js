@@ -128,24 +128,6 @@ function go(to){
  if(location.hash==='#/'+to)render()
  else location.hash='/'+to
 }
-function setPageLight(path){
- const style=$('#main').style
- const colors=['--mint-at','--sky-at','--sand-at']
- if(!path||path==='tai-nguyen'){
-  colors.forEach(name=>style.removeProperty(name))
-  return
- }
- // Keep the three colors in separate zones and stable across filters and history.
- let seed=0
- for(const c of path)seed=(seed*31+c.charCodeAt(0))>>>0
- const zones=[
-  `${seed%18}% ${(seed>>>5)%26}%`,
-  `${38+(seed>>>10)%25}% ${(seed>>>16)%35-16}%`,
-  `${84+(seed>>>22)%17}% ${seed>>>27}%`
- ]
- if(seed%2)zones.reverse()
- colors.forEach((name,i)=>style.setProperty(name,zones[(seed+i)%3]))
-}
 function render(keepScroll=false){
  restoring=false
  libraryMotion.clear()
@@ -170,7 +152,6 @@ function render(keepScroll=false){
  $('#modal').close()
  document.body.classList.remove('expanded')
  document.body.classList.toggle('homepage',!route)
- setPageLight(path)
  $('#header').innerHTML=header()
  slide=selectedCampus
  shelfGroup=0
@@ -499,11 +480,6 @@ document.addEventListener('focusin',e=>{
 function updateScroll(){
  document.body.classList.toggle('pinned',window.scrollY>36)
  document.body.classList.toggle('show-top',window.scrollY>260)
- const root=document.documentElement
- if(root?.style){
-  const max=Math.max(1,(root.scrollHeight||1)-(window.innerHeight||0))
-  root.style.setProperty('--scroll-p',Math.min(1,Math.max(0,window.scrollY/max)).toFixed(4))
- }
 }
 window.addEventListener('scroll',updateScroll,{passive:true})
 updateScroll()

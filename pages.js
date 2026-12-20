@@ -126,7 +126,7 @@ function home(){
  return `<section class="hero"><div id="photo">${campusPhoto(slide)}</div><div class="wrap">
  <div class="finder">
  <div class="hero-copy"><div class="eyebrow">Trường Đại học Giao thông vận tải TP.HCM</div>
- <h1>Thư viện <em>UTH</em></h1><p class="hero-intro">Tìm sách in, giáo trình số và luận văn tại UTH.</p>
+ <h1>Thư viện UTH</h1><p class="hero-intro">Tìm sách in, giáo trình số và luận văn tại UTH.</p>
  </div><div class="hero-search"><span class="search-label sr">Bạn muốn tìm học liệu nào?</span>
  <div class="categories" role="group" aria-label="Loại tài liệu">${types.map((t,i)=>btn('type:'+i,t,'',`aria-pressed="${i===0}"`)).join('')}</div>
  ${searchBox()}
@@ -144,7 +144,7 @@ function home(){
   <div class="arrows">${ib('back','ChevronLeft','Học liệu trước')}${ib('forth','ChevronRight','Học liệu tiếp theo')}</div>
  </div>
  <div class="shelf-status"><small id="shelf-position" aria-live="off"></small><small id="shelf-note">${shelfNote(0)}</small></div></div></section>
- <section class="resources"><div class="wrap"><div class="resource-copy"><h2>Tài nguyên <em>nghiên cứu</em></h2><p>Tìm nguồn cho bài tập, đồ án và luận văn, ngay cả khi bạn ở ngoài trường.</p></div>
+ <section class="resources"><div class="wrap"><div class="resource-copy"><h2>Tài nguyên nghiên cứu</h2><p>Tìm nguồn cho bài tập, đồ án và luận văn, ngay cả khi bạn ở ngoài trường.</p></div>
  <div class="learning-links">${learningLinks.map(([n,t,u,desc])=>link(u,ic(n,28)+`<span>${t}<small>${desc}</small></span>`+ic('ArrowRight',17))).join('')}</div>
  </div></section>
  <section class="topics"><div class="wrap">${heading('Duyệt theo chủ đề','tra-cuu')}${topicIndex()}</div></section>

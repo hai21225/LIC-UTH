@@ -358,57 +358,19 @@ async function motionPlayback({page,go,$,click,ev}){
  assert.equal(await ev(()=>document.querySelector('h1').textContent),'Thư viện số')
 }
 
-async function autoplayPlayback({page,go,$,click,ev}){
- await page.emulateMedia({reducedMotion:'no-preference'})
- await go()
- await page.mouse.move(0,0)
- const original=await ev(()=>slide)
- const started=await ev(()=>performance.now())
- assert(await ev(()=>document.querySelector('#photo img').getAnimations().some(a=>a.animationName==='reading-room')))
- const height=await ev(()=>document.querySelector('.hero').offsetHeight)
- assert.equal(await page.locator('[data-auto],.slide-controls,[data-op=next],[data-op=prev]').count(),0)
- await page.waitForFunction(i=>slide!==i,original,{timeout:5600})
- assert((await ev(()=>performance.now()))-started>=3000,'Banner changed too quickly')
- assert.equal(await ev(()=>slide),(original+1)%3)
- assert.equal(await ev(()=>document.querySelector('.hero').offsetHeight),height)
- assert(await ev(()=>document.querySelector('#photo-label').innerText.includes(campuses[slide].name)))
- assert(await ev(()=>document.querySelector('#campus-panel').innerText.includes(campuses[selectedCampus].address)))
- await page.waitForSelector('#photo .photo-layer')
- assert(await ev(()=>document.querySelector('#photo .photo-layer').getAnimations().some(a=>a.effect.getTiming().duration>=1000)))
- await page.waitForFunction(()=>document.querySelector('#photo').childElementCount===1)
- await $('#search [name=q]').fill('logistics')
- const paused=await ev(()=>slide)
- await page.waitForTimeout(4800)
- assert.equal(await ev(()=>slide),paused)
- assert.equal(await $('#search [name=q]').inputValue(),'logistics')
- await page.keyboard.press('Escape')
- await $('#search [name=q]').blur()
- await page.waitForFunction(i=>slide!==i,paused,{timeout:5600})
- await page.emulateMedia({reducedMotion:'reduce'})
- const still=await ev(()=>slide)
- assert.equal(await ev(()=>document.querySelector('#photo img').getAnimations().length),0)
- await page.waitForTimeout(4800)
- assert.equal(await ev(()=>slide),still)
- await go('thu-vien-so')
- assert.equal(await ev(()=>document.querySelector('h1').textContent),'Thư viện số')
-}
-
-async function pageColors({page,go,ev}){
- const mesh=()=>ev(()=>getComputedStyle(document.querySelector('main'),'::before').backgroundImage)
- await go('tai-nguyen')
- const reference=await mesh()
- assert.equal(reference.match(/radial-gradient/g)?.length,3)
- await go('dich-vu')
- assert.notEqual(await mesh(),reference)
+async function cleanSurfaces({page,go,ev}){
+ await go('')
+ assert.equal(await ev(()=>getComputedStyle(document.querySelector('main'),'::before').backgroundImage),'none')
+ assert.equal(await ev(()=>getComputedStyle(document.querySelector('#header')).backdropFilter),'none')
+ assert.equal(await ev(()=>getComputedStyle(document.querySelector('.brand img')).filter),'none')
+ assert.equal(await page.locator('.footer-links summary .icon').first().isHidden(),true)
  await go('tra-cuu')
- const search=await mesh()
- await go('tra-cuu?q=logistics')
- assert.equal(await mesh(),search)
+ assert.equal(await ev(()=>getComputedStyle(document.querySelector('main'),'::before').backgroundImage),'none')
  await go('tai-nguyen')
- assert.equal(await mesh(),reference)
- assert.equal(await ev(()=>getComputedStyle(document.querySelector('main'),'::before').animationName),'none')
- await page.emulateMedia({reducedMotion:'no-preference'})
- await page.waitForFunction(()=>getComputedStyle(document.querySelector('main'),'::before').animationName==='daylight-drift')
+ assert.equal(await ev(()=>[...document.querySelectorAll('.book-display .cover')].every(el=>getComputedStyle(el).transform==='none')),true)
+ await page.setViewportSize({width:390,height:844})
+ await go('')
+ assert.equal(await page.locator('.footer-links summary .icon').first().isVisible(),true)
 }
 
 async function portalFlows({page,go,$,click,ev}){
@@ -487,7 +449,7 @@ async function digitalPages({page,go,$,click,ev}){
 async function main(){
  const browser=await chromium.launch({channel:'chrome'})
  try {
-  for(const test of [pageColors,digitalPages,searchAndSync,library,upgrade,motionPlayback,portalFlows,autoplayPlayback,layout])await run(browser,test)
+  for(const test of [cleanSurfaces,digitalPages,searchAndSync,library,upgrade,motionPlayback,portalFlows,layout])await run(browser,test)
  } finally {
   await browser.close()
  }
