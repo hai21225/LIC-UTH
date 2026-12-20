@@ -6,42 +6,164 @@ const iso=(d=0,start=new Date())=>{
 const dateText=s=>s.split('-').reverse().join('/')
 const nextOpen=()=>new Date(iso(1)+'T12:00').getDay()?iso(1):iso(2)
 const initial=()=>({loans:[{id:27286,due:iso(6)},{id:27280,due:iso(12)}],saved:[],holds:[],rooms:[],messages:[]})
-let route,id,p,offset=0,slide=1,state=initial(),timer
-try{const previous=JSON.parse(localStorage.getItem(storageKey));if(previous)state=previous}catch{}
+let route,id,p,slide=1,state=initial(),timer,memoryOnly=false
+const validDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&iso(0,s+'T12:00')===s
+const validRecords={
+ saved:id=>bookById.has(id),
+ holds:id=>bookById.get(id)?.type===1,
+ loans:l=>bookById.has(l?.id)&&validDate(l.due),
+ rooms:r=>validDate(r?.date)&&Number.isInteger(r.campus)&&campuses[r.campus]&&
+  ['Phòng A','Phòng B'].includes(r.room)&&/^\d\d:\d\d – \d\d:\d\d$/.test(r.slot)&&/^([2-9]|10)$/.test(r.size),
+ messages:m=>typeof m?.topic==='string'
+}
+function loadState(){
+ if(memoryOnly)return
+ let raw
+ try{
+  raw=localStorage.getItem(storageKey)
+  if(raw===null){state=initial();return}
+  const data=JSON.parse(raw)
+  const next=initial()
+  let damaged=!data||typeof data!=='object'||Array.isArray(data)
+  for(const [key,valid] of Object.entries(validRecords)){
+   const list=data?.[key]
+   if(!Array.isArray(list)){damaged=true;continue}
+   next[key]=list.filter(valid)
+   if(next[key].length!==list.length)damaged=true
+  }
+  state=next
+  if(damaged)backup(raw)
+ }catch{
+  if(typeof raw==='string')backup(raw)
+  else memoryOnly=true
+ }
+}
+function backup(raw){
+ try{
+  if(localStorage.getItem(storageKey+'-backup')!==raw)localStorage.setItem(storageKey+'-backup',raw)
+ }catch{memoryOnly=true}
+}
+function changeState(change){
+ const run=()=>{
+  loadState()
+  change()
+ }
+ if(globalThis.navigator?.locks)return navigator.locks.request(storageKey,run)
+ run()
+}
+loadState()
 function toast(text){
  $('#toast').textContent=text
  clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3400)
 }
 function persist(){
- try{localStorage.setItem(storageKey,JSON.stringify(state));return true}
- catch{toast('Không thể lưu trên trình duyệt. Dữ liệu chỉ tồn tại đến khi tải lại.');return false}
+ try{if(memoryOnly)throw Error();localStorage.setItem(storageKey,JSON.stringify(state));return true}
+ catch{memoryOnly=true;toast('Không thể lưu trên trình duyệt. Dữ liệu chỉ tồn tại đến khi tải lại.');return false}
 }
 function withParams(to,obj,base=p){
  const params=new URLSearchParams(base)
  params.delete('page')
- for(const [k,v] of Object.entries(obj))if(v&&v!=='0')params.set(k,v);else params.delete(k)
+ for(const [k,v] of Object.entries(obj))if(v&&(k==='q'||v!=='0'))params.set(k,v);else params.delete(k)
  return to+(params.size?'?'+params:'')
+}
+const views=new Map()
+let viewKey='',shelfGroup=0,photoRequest=0,shelfObserver
+function rememberView(){
+ if(!$('#main')?.querySelectorAll)return
+ views.set(viewKey,{
+  html:$('#main').innerHTML,
+  fields:[...$('#main').querySelectorAll('input,textarea')].map(el=>[el.value,el.checked]),
+  y:window.scrollY,x:$('.shelf')?.scrollLeft,slide,shelfGroup,
+  focus:document.activeElement?.closest('a')?.getAttribute('href')
+ })
+}
+function restoreView(view){
+ $('#main').innerHTML=view.html
+ $('#main').querySelectorAll('input,textarea').forEach((el,i)=>{if(view.fields[i]){el.value=view.fields[i][0];el.checked=view.fields[i][1]}})
+ slide=view.slide
+ shelfGroup=view.shelfGroup
+ requestAnimationFrame(()=>{
+  refreshSaved()
+  if($('#booking'))updateSlots()
+  if($('.shelf')){$('.shelf').scrollLeft=view.x;bindShelf()}
+  window.scrollTo(0,view.y)
+  libraryMotion.init(false)
+  const focus=[...$('#main').querySelectorAll('a')].find(el=>el.getAttribute('href')===view.focus)
+  focus?.focus({preventScroll:true})
+ })
+}
+function bindShelf(){
+ shelfObserver?.disconnect()
+ shelfObserver=new ResizeObserver(updateArrows)
+ shelfObserver.observe($('.shelf'))
+ $('.shelf').addEventListener('scroll',updateArrows,{passive:true})
+ updateArrows()
+}
+function updateArrows(){
+ const el=$('.shelf')
+ if(!el)return
+ const cards=[...el.children],bounds=el.getBoundingClientRect()
+ const first=cards.findIndex(c=>c.getBoundingClientRect().right>bounds.left+12)
+ const last=cards.findLastIndex(c=>c.getBoundingClientRect().left<bounds.right-12)
+ const atStart=first===0,atEnd=last===cards.length-1
+ $('.arrows').hidden=atStart&&atEnd
+ if($('[data-auto="shelf"]'))$('[data-auto="shelf"]').hidden=atStart&&atEnd
+ for(const [op,off] of [['back',atStart],['forth',atEnd]]){
+  const button=$('[data-op="'+op+'"]')
+  button.setAttribute('aria-disabled',off)
+ }
+ const label=`${first+1}–${last+1} / ${cards.length} tài liệu`
+ if($('#shelf-position').textContent!==label)$('#shelf-position').textContent=label
+}
+function press(op,index){
+ document.querySelectorAll(`[data-op^="${op}:"]`).forEach((el,i)=>el.setAttribute('aria-pressed',i===index))
+ libraryMotion.switchers()
 }
 function go(to){
  if(location.hash==='#/'+to)render()
  else location.hash='/'+to
 }
 function render(keepScroll=false){
+ libraryMotion.clear()
+ shelfObserver?.disconnect()
+ photoRequest++
  const raw=location.hash.startsWith('#/')?location.hash.slice(2):''
- const [path,query]=raw.split('?')
+ const [rawPath,query]=raw.split(/\?(.*)/s)
+ const key=rawPath.replace(/\/+$/,'')
+ const path=Object.hasOwn(legacyRoutes,key)?legacyRoutes[key]:key
  ;[route,id]=path.split('/')
+ if(path.split('/').length>2||id&&!['sach','co-so','tin-tuc','thong-bao'].includes(route))route='404'
  id=id===undefined?null:(/^\d+$/.test(id)?Number(id):id)
  p=new URLSearchParams(query)
+ for(const [key,max] of Object.entries({field:fields.length-1,type:types.length-1,subject:subjects.length-1,sort:2,campus:campuses.length,page:9999})){
+  const n=Number(p.get(key))
+  if(!Number.isInteger(n)||n<1||n>max)p.delete(key)
+  else p.set(key,n)
+ }
+ if(p.has('year')&&!/^(18\d\d|19\d\d|20\d\d|2100)$/.test(p.get('year')))p.delete('year')
+ if((route==='thu-vien-so'&&p.get('type')==='1')||route==='sach-moi')p.delete('type')
+ if(route==='thu-vien-so'||+p.get('type')>=2){p.delete('campus');p.delete('available')}
  $('#modal').close()
  document.body.classList.remove('expanded')
+ document.body.classList.toggle('homepage',!route)
  $('#header').innerHTML=header()
  slide=1
- offset=0
+ shelfGroup=0
  $('#main').innerHTML=renderPage()
+ if(!route&&$('.shelf')?.addEventListener){
+  bindShelf()
+ }
  $('#footer').innerHTML=footer()
- document.title=$('h1').textContent+' · Thư viện UTH'
+ document.title=route?$('h1').textContent+' · Thư viện UTH':'Thư viện UTH'
  if($('#booking'))updateSlots()
- if(!keepScroll){window.scrollTo(0,0);$('#main').focus({preventScroll:true})}
+ if(['tra-cuu','thu-vien-so','sach-moi'].includes(route)&&$('#filters')?.elements)syncPrintFilters($('#filters'))
+ const previous=['tai-khoan','da-luu','sach'].includes(route)?null:views.get(location.hash)
+ viewKey=location.hash
+ if(previous&&!keepScroll)restoreView(previous)
+ else{
+  if(!keepScroll){window.scrollTo(0,0);$('#main').focus({preventScroll:true})}
+  libraryMotion.init(!keepScroll)
+ }
 }
 function dialog(title,content){
  const modal=$('#modal')
@@ -53,7 +175,19 @@ function confirmAction(title,description,action,label){
 }
 function advanced(){
  const values=new FormData($('#search'))
- dialog('Tìm kiếm nâng cao',`<form class="form" id="advanced">${input('q','Từ khóa',values.get('q'),'autofocus maxlength="150"')}<div class="pair">${choice('field',fields,values.get('field'),'Tìm theo')}${choice('type',types,values.get('type')||p.get('type'),'Loại tài liệu')}</div>${choice('campus',locations,p.get('campus'),'Điểm nhận (mẫu)')}<div class="pair">${choice('subject',subjects,p.get('subject'),'Chủ đề')}${input('year','Năm xuất bản',p.get('year'),'type="number" min="1800" max="2100"')}</div><button class="primary">${ic('Search')} Tìm kiếm</button></form>`)
+ const filters=$('#filters')
+ const draft=filters?Object.fromEntries(new FormData(filters)):{}
+ if(route==='thu-vien-so'&&draft.type)draft.type=+draft.type?+draft.type+1:0
+ const value=key=>draft[key]??p.get(key)
+ dialog('Tìm kiếm nâng cao',`<form class="form" id="advanced">${input('q','Từ khóa',values.get('q'),'autofocus maxlength="150"')}<div class="pair">${choice('field',fields,values.get('field'),'Tìm theo')}${choice('type',route==='thu-vien-so'?['Toàn bộ kho số',...types.slice(1)]:types,values.get('type')??value('type'),'Loại tài liệu')}</div>${choice('campus',locations,value('campus'),'Điểm nhận (mẫu)')}<div class="pair">${choice('subject',subjects,value('subject'),'Chủ đề')}${input('year','Năm xuất bản',value('year'),'type="number" min="1800" max="2100"')}</div><button class="primary">${ic('Search')} Tìm kiếm</button></form>`)
+ syncPrintFilters($('#advanced'))
+}
+function syncPrintFilters(form){
+ const digital=+form.elements.type?.value>=2||route==='thu-vien-so'&&(form.id==='filters'||!+form.elements.type?.value)
+ for(const input of form.querySelectorAll('[name=campus],[name=available]')){
+  input.disabled=digital
+  input.closest('.choice,label').hidden=digital
+ }
 }
 function updateSlots(){
  const form=$('#booking'), data=new FormData(form),date=data.get('date'),c=+data.get('campus'),day=new Date(date+'T12:00').getDay()
@@ -63,11 +197,11 @@ function updateSlots(){
  const end=campuses[c][day===6?'sat':'end']
  const slots=['08:00','10:00','13:00','15:00','17:00'].filter(t=>day&&end&&parseInt(t)+2<=parseInt(end))
  let available=false
- $('#slots').innerHTML=slots.map((s,i)=>{
+ $('#slots').innerHTML=slots.map(s=>{
   const slot=s+' – '+String(+s.slice(0,2)+2).padStart(2,'0')+':00'
-  const busy=new Date(date+'T'+s)<=new Date()||state.rooms.some(r=>r.date===date&&r.slot===slot)||(i===1&&data.get('room')==='0')
+  const busy=new Date(date+'T'+s)<=new Date()||state.rooms.some(r=>r.date===date&&r.slot===slot)
   if(!busy)available=true
-  return `<label><input type="radio" name="slot" value="${slot}" required ${busy?'disabled':''}><span>${slot}</span></label>`
+  return `<label><input type="radio" name="slot" value="${slot}" required ${busy?'disabled':data.get('slot')===slot?'checked':''}><span>${slot}</span></label>`
  }).join('')
  form.querySelector('[role=alert]').textContent=available?'':'Không có khung giờ trống. Vui lòng chọn ngày hoặc cơ sở khác.'
  form.querySelector('.primary').disabled=!available
@@ -89,26 +223,60 @@ function mobile(on){
   else $('.brand').focus()
  }
 }
+function searchHint(){
+ const form=$('#search')
+ if(!form)return
+ const field=+form.elements.field.value,type=+form.elements.type?.value
+ form.elements.q.placeholder=field?['','Nhập nhan đề…','Nhập tên tác giả…','Nhập chủ đề…','Nhập mã tài liệu…'][field]:['Tên sách, tác giả, mã…','Tên sách, tác giả, mã…','Tên giáo trình, tác giả, mã…','Tên luận văn, tác giả, mã…','Tên tạp chí, tác giả, mã…'][type||0]
+}
 function selectCategory(n){
  document.querySelectorAll('.categories button').forEach((el,i)=>el.setAttribute('aria-pressed',i===n))
- $('#search input[type=search]').placeholder=['Tên sách, tác giả…','Tên sách, mã sách…','Tên tài liệu số…','Tên luận văn…','Tên tạp chí…'][n]
+ searchHint()
 }
-function finish(message,to){
+function finish(message,to,focus='#main'){
  const ok=persist()
- if(to)go(to);else render(true)
+ if(to)go(to)
+ else{
+  render(true)
+  const el=$(focus)||$('#main')
+  el.tabIndex=-1
+  el.focus()
+ }
  if(ok)toast(message)
 }
+function refreshSaved(){
+ $('.saved').innerHTML=savedLabel()
+ document.querySelectorAll('[data-op^="save:"]').forEach(el=>{
+  const b=bookById.get(+el.dataset.op.split(':')[1]),saved=state.saved.includes(b.id)
+  const label=saved?'Bỏ lưu':'Lưu tài liệu'
+  const quick=el.classList.contains('quick-save')
+  el.innerHTML=ic(saved?'BookmarkCheck':'Bookmark',21)+(quick?'':label)
+  el.setAttribute('aria-pressed',saved)
+  el.setAttribute('aria-label',label+' '+b.title)
+  el.title=label
+ })
+}
+window.addEventListener('storage',e=>{
+ if(memoryOnly||e.key!==storageKey&&e.key!==null)return
+ loadState()
+ if($('#modal').open){refreshSaved();return}
+ if(['da-luu','tai-khoan'].includes(route))render(true)
+ else refreshSaved()
+ if($('#booking'))updateSlots()
+})
 document.addEventListener('click',e=>{
  const target=e.target
  const control=target.closest('[data-op]'), group=target.closest('.navgroup')
  const [op,value]=control?.dataset.op.split(':')||[],n=Number(value),b=bookById.get(n)
+ const automatic=e.detail?.autoplay===true
  closeMenus(group)
  if(document.body.classList.contains('expanded')&&!target.closest('#nav,.mobile'))mobile(false)
  document.querySelectorAll('.picker[open]').forEach(el=>{if(!el.contains(target))el.open=false})
  if(target.closest('.skip')){e.preventDefault();$('#main').focus();return}
  const anchor=target.closest('a[href^="#/"]')
+ if(anchor)rememberView()
  if(anchor && anchor.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();render();return}
- if(!op)return
+ if(!op||control.getAttribute('aria-disabled')==='true')return
  switch(op){
  case 'top':
   $('#main').focus({preventScroll:true})
@@ -127,41 +295,111 @@ document.addEventListener('click',e=>{
   picker.querySelector('.chosen')?.classList.remove('chosen')
   option.classList.add('chosen')
   if(op==='choose')picker.querySelector('summary').focus()
-  if(hidden.name==='type'&&!route)selectCategory(n)
-  if(hidden.name==='sort')go(withParams(route,{sort:n}))
-  if(hidden.name==='year'&&['tin-tuc','thong-bao'].includes(route))go(withParams(route,{year:n?control.textContent:''}))
+  if(hidden.name==='field')searchHint()
+  if(hidden.name==='type'){
+   if(hidden.form.id==='search')selectCategory(n)
+   else syncPrintFilters(hidden.form)
+  }
+  searchHint()
+  if(hidden.name==='sort'){
+   const draft=Object.fromEntries(new FormData($('#search')))
+   go(withParams(route,{...draft,sort:n}))
+  }
   if($('#booking'))updateSlots()
   break
  }
+ case 'find':
+  if(!$('#search')){
+   window.addEventListener('hashchange',()=>$('#search input[type=search]')?.focus(),{once:true})
+   go('tra-cuu')
+  }else{
+   $('#search').scrollIntoView({block:'center'})
+   $('#search input[type=search]').focus()
+  }
+  break
  case 'advanced':advanced();break
  case 'close':$('#modal').close();break
- case 'prev':case 'next':
-  slide=(slide+(op==='next'?1:-1)+campuses.length)%campuses.length
-  $('#photo').innerHTML=campusPhoto(slide);break
- case 'back':case 'forth':
-  offset=(offset+(op==='back'?-1:1))%books.filter(x=>x.type===1).length
-  $('.shelf').innerHTML=shelf();break
+ case 'branch':go('co-so/'+n);break
+ case 'campus':case 'prev':case 'next':
+  if(!automatic)libraryMotion.pause('hero')
+  slide=op==='campus'?n:(slide+(op==='next'?1:-1)+campuses.length)%campuses.length
+  press('campus',slide)
+  const request=++photoRequest,selected=slide,img=new Image()
+  img.onload=()=>{if(request!==photoRequest||!$('#photo'))return;libraryMotion.photo(campusPhoto(selected))}
+  img.src='assets/cs'+(slide+1)+(innerWidth<=767?'-preview':'')+'.jpg'
+  $('#photo-label').setAttribute('aria-live',automatic?'off':'polite')
+  $('#photo-label').innerHTML=photoLabel(slide)
+  $('#campus-panel').setAttribute('aria-live',automatic?'off':'polite')
+  $('#campus-panel').innerHTML=campusPanel(slide)
+  libraryMotion.campus()
+  $('.shortcut a[href^="#/dat-phong"]').href='#/dat-phong?campus='+slide
+  const hours=$('.shortcut a[data-hours],.shortcut a[href^="#/co-so/"]')
+  hours.href='#/co-so/'+slide
+  $('.shortcut a[href^="#/co-so/"]').dataset.hours='true'
+  break
+ case 'shelf':{
+  libraryMotion.pause('shelf')
+  const previousHeight=libraryMotion.captureShelf()
+  shelfGroup=n
+  press(op,n)
+  $('.shelf').innerHTML=shelf(n)
+  $('.shelf').scrollLeft=0
+  $('.discovery .more').href='#/'+shelfPath(n)
+  $('.discovery .more').innerHTML='Tất cả '+types[n+1].toLowerCase()+ic('ArrowRight',18)
+  $('#shelf-note').textContent=shelfNote(n)
+  updateArrows()
+  libraryMotion.shelf(previousHeight)
+  break
+ }
+ case 'back':case 'forth':{
+  libraryMotion.pause('shelf')
+  const el=$('.shelf')
+  const step=el.children[1].offsetLeft-el.children[0].offsetLeft
+  libraryMotion.glide(el.scrollLeft+(op==='back'?-1:1)*step*Math.max(1,Math.floor(el.clientWidth/step)),850)
+  break
+ }
  case 'save':{
   const added=!state.saved.includes(n)
-  if(added)state.saved.unshift(n);else state.saved=state.saved.filter(i=>i!==n)
-  finish(added?'Đã thêm vào tài liệu đã lưu':'Đã bỏ lưu tài liệu')
-  $('[data-op="save:'+n+'"]').focus({preventScroll:true})
+  const index=state.saved.indexOf(n)
+  changeState(()=>{
+   state.saved=state.saved.filter(i=>i!==n)
+   if(added)state.saved.unshift(n)
+   const ok=persist()
+   if(route==='da-luu'){
+    render(true)
+    const next=state.saved[Math.min(index,state.saved.length-1)]
+    const target=$('[data-op="save:'+next+'"]')||$('.empty a')
+    target.focus()
+   }else refreshSaved()
+   if(ok)toast(added?'Đã thêm vào tài liệu đã lưu':'Đã bỏ lưu tài liệu')
+  })
   break
  }
  case 'hold':confirmAction('Đặt mượn sách',`<strong>${esc(b.title)}</strong><br>Nhận tại ${locations[b.campus+1]}, ${campuses[b.campus].room}.<br><br>Phiếu thử nghiệm chỉ lưu trên thiết bị này.`,'reserve:'+n,'Xác nhận đặt mượn');break
- case 'reserve':if(b.qty&&!state.holds.includes(n))state.holds.unshift(n);finish('Đã lưu phiếu đặt mượn','tai-khoan');break
+ case 'reserve':changeState(()=>{
+  if(b.qty&&!state.holds.includes(n))state.holds.unshift(n)
+  finish('Đã lưu phiếu đặt mượn mẫu','tai-khoan')
+ });break
  case 'cancel':confirmAction('Hủy đặt mượn?',esc(b.title),'unhold:'+n,'Hủy đặt mượn');break
- case 'unhold':state.holds=state.holds.filter(i=>i!==n);finish('Đã hủy phiếu đặt');break
+ case 'unhold':changeState(()=>{state.holds=state.holds.filter(i=>i!==n);finish('Đã hủy phiếu đặt',null,'#holds')});break
  case 'renew':confirmAction('Gia hạn thử thêm 7 ngày?',esc(b.title)+' chỉ được gia hạn thử một lần trong bản trình bày.', 'extend:'+n,'Xác nhận gia hạn');break
- case 'extend':{
+ case 'extend':changeState(()=>{
   const loan=state.loans.find(l=>l.id===n)
+  if(!loan){render(true);return}
   if(!loan.renewed){loan.renewed=true;loan.due=iso(7,loan.due+'T12:00')}
-  finish('Đã gia hạn đến '+dateText(loan.due));break
- }
+  finish('Đã gia hạn mẫu đến '+dateText(loan.due),null,'#loans')
+ });break
  case 'remove':confirmAction('Hủy lịch phòng học?',state.rooms[n].room+' · '+dateText(state.rooms[n].date),'delete:'+n,'Hủy lịch');break
- case 'delete':state.rooms.splice(n,1);finish('Đã hủy lịch phòng');break
+ case 'delete':{
+  const selected=state.rooms[n]
+  changeState(()=>{
+   state.rooms=state.rooms.filter(r=>r.date!==selected.date||r.slot!==selected.slot||r.room!==selected.room||r.campus!==selected.campus)
+   finish('Đã hủy lịch phòng',null,'#rooms')
+  })
+  break
+ }
  case 'reset':confirmAction('Đặt lại bản thử?','Các lịch, phiếu đặt, yêu cầu và tài liệu bạn đã lưu trên trình duyệt này sẽ bị xóa.','clear','Đặt lại');break
- case 'clear':state=initial();finish('Đã khôi phục bản mẫu');break
+ case 'clear':changeState(()=>{state=initial();finish('Đã khôi phục bản mẫu')});break
  case 'read':dialog('Đọc thử',`<article class="prose"><small>Trích đoạn minh họa · ${b.author}</small><h3>${esc(b.title)}</h3><p>${b.summary}</p><p>${excerpts[n]}</p>${ext('thuvienso.ut.edu.vn/home','Đến kho tài liệu chính thức')}</article>`);break
  }
 })
@@ -170,16 +408,21 @@ document.addEventListener('submit',e=>{
  e.preventDefault()
  const form=e.target,v=Object.fromEntries(new FormData(form)),err=form.querySelector('[role=alert]')
  if(form.id==='search'){
-  go(withParams(route||'tra-cuu',v))
+  const draft=$('#filters')?Object.fromEntries(new FormData($('#filters'))):{}
+  if(route==='thu-vien-so'&&draft.type)draft.type=+draft.type?+draft.type+1:0
+  const to=withParams(route||'tra-cuu',{...draft,...v})
+  views.delete('#/'+to)
+  go(to)
  }
  if(form.id==='advanced'){
   const digital=route==='thu-vien-so'&&+v.type!==1
   const print=route==='sach-moi'&&+v.type<=1
-  go(withParams(digital||print?route:'tra-cuu',v,new URLSearchParams()))
+  go(withParams(digital||print?route:'tra-cuu',v))
  }
  if(form.id==='filters'){
   if(route==='thu-vien-so'&&+v.type)v.type=+v.type+1
   if(!v.available)v.available=''
+  if(!v.campus)v.campus=''
   go(withParams(route,v))
  }
  if(form.id==='news-filter'){
@@ -188,17 +431,31 @@ document.addEventListener('submit',e=>{
  }
  if(form.id==='booking'){
   if(v.room==='0'&&v.size>6){err.textContent='Phòng A tối đa 6 người. Vui lòng chọn phòng B.';return}
-  if(!v.slot||state.rooms.some(r=>r.date===v.date&&r.slot===v.slot)){updateSlots();return}
-  state.rooms.unshift({...v,campus:+v.campus,room:v.room==='0'?'Phòng A':'Phòng B'})
-  finish('Đã đặt phòng học nhóm','tai-khoan')
+  changeState(()=>{
+   updateSlots()
+   if(!v.slot||![...form.querySelectorAll('#slots input:enabled')].some(el=>el.value===v.slot)){
+    err.textContent='Giờ đã hết hoặc bạn có lịch trùng. Vui lòng chọn giờ khác.'
+    return
+   }
+   state.rooms.unshift({...v,campus:+v.campus,room:v.room==='0'?'Phòng A':'Phòng B'})
+   finish('Đã lưu lịch phòng mẫu','tai-khoan')
+  })
  }
  if(form.id==='contact'){
   if(!v.name.trim()||v.body.trim().length<5){err.textContent='Nhập họ tên và nội dung có ít nhất 5 ký tự.';return}
-  state.messages.unshift({topic:form.querySelector('.picker summary').textContent})
-  finish('Đã lưu yêu cầu mẫu, không gửi ra ngoài.','tai-khoan')
+  const topic=form.querySelector('.picker summary').textContent
+  changeState(()=>{
+   state.messages.unshift({topic})
+   finish('Đã lưu yêu cầu mẫu, không gửi ra ngoài.','tai-khoan')
+  })
  }
 })
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&e.target.closest('#search'))e.target.blur()
+ if(e.key==='Escape'){
+  const picker=$('.picker[open]')
+  if(picker){e.preventDefault();picker.open=false;picker.querySelector('summary').focus();return}
+ }
  if($('#modal').open)return
  if(e.key==='Tab'&&document.body.classList.contains('expanded')){
   const items=[...document.querySelectorAll('#nav a,#nav button,.mobile')].filter(el=>el.getClientRects().length)
@@ -208,20 +465,23 @@ document.addEventListener('keydown',e=>{
   return
  }
  if(e.key!=='Escape')return
- const picker=$('.picker[open]')
- if(picker){picker.open=false;picker.querySelector('summary').focus();return}
  const menu=$('.navgroup.open button')
  if(menu){menu.focus();closeMenus()}else if(document.body.classList.contains('expanded'))mobile(false)
 })
-document.addEventListener('focusin',e=>{closeMenus(e.target.closest('.navgroup'))})
+document.addEventListener('input',e=>{
+ if(e.target.matches('#search [name=q]'))$('#search-suggestions').innerHTML=searchSuggestions(e.target.value)
+})
+document.addEventListener('focusin',e=>{
+ closeMenus(e.target.closest('.navgroup'))
+ document.querySelectorAll('.picker[open]').forEach(el=>{if(!el.contains(e.target))el.open=false})
+})
 function updateScroll(){
  document.body.classList.toggle('pinned',window.scrollY>36)
  document.body.classList.toggle('show-top',window.scrollY>260)
 }
-$('.utility').innerHTML=utility()
 window.addEventListener('scroll',updateScroll,{passive:true})
 updateScroll()
-window.addEventListener('hashchange',()=>render())
-window.addEventListener('resize',()=>{if(innerWidth>1023&&document.body.classList.contains('expanded'))mobile(false)})
+window.addEventListener('hashchange',()=>{rememberView();render()})
+window.addEventListener('resize',()=>{updateArrows();if(innerWidth>1023&&document.body.classList.contains('expanded'))mobile(false)})
 render()
 

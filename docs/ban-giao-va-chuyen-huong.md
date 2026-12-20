@@ -2,7 +2,9 @@
 
 [Trở về kế hoạch](ke-hoach.md) · [Nguồn và nội dung cần duyệt](nguon-va-noi-dung.md) · [Kịch bản kiểm tra](kiem-thu.md)
 
-Cập nhật ngày 19/12/2026.
+Cập nhật cho [bản trình diễn v5](nang-cap/06-ket-qua.md) ngày 20/12/2026.
+
+> Ứng dụng xử lý tên đường cũ sau `#/` bằng `legacyRoutes` trong `data.js`. Các đường trùng tên mới đi thẳng vào trang. Hai tên cơ sở chưa rõ dẫn về danh sách cho bạn đọc chọn. Bảng này áp dụng cho bản trình diễn, chưa kiểm tra chuyển hướng trên máy chủ. [Đối chiếu nguồn](nang-cap/05-diem-nghen.md).
 
 ## 1. Bảng chuyển hướng đường dẫn cũ → mới
 
@@ -10,10 +12,10 @@ Các đường dẫn dạng `#/...` là trang trong bản giao diện thử nghi
 
 | Đường dẫn cũ / nguồn | Đường dẫn mới trong bản thử | Ghi chú |
 |---|---|---|
-| `https://lic.ut.edu.vn/` | `#/` | Trang chủ giữ ô tìm kiếm, 5 lối tắt, kệ 4 sách, 3 thông báo, 3 tin và lịch 3 cơ sở. |
+| `https://lic.ut.edu.vn/` | `#/` | Trang chủ giữ ô tìm kiếm, 5 lối tắt chính, kệ 4 nhóm, 1 tin LIC, 3 thông báo lưu trữ và bộ chọn cơ sở. |
 | `https://lic.ut.edu.vn/co-so-binh-thanh/` | `#/co-so/0` | Cơ sở 1 · Võ Oanh. Chưa công bố số ghế/số máy chờ duyệt. |
-| `https://lic.ut.edu.vn/co-so-quan-12/` | `#/co-so/1` | Trang chủ cũ gắn nhãn An Khánh vào đường dẫn Quận 12. Cần đối chiếu tên và ghim bản đồ trước khi chuyển hướng chính thức. |
-| `https://lic.ut.edu.vn/co-so-tp-thu-duc/` | `#/co-so/2` | Trang chủ cũ gắn nhãn Trung Mỹ Tây vào đường dẫn TP Thủ Đức. Cần đối chiếu tên và ghim bản đồ trước khi chuyển hướng chính thức. |
+| `https://lic.ut.edu.vn/co-so-quan-12/` | `#/co-so` | Trang chủ cũ gắn nhãn An Khánh vào đường dẫn Quận 12. Cần đối chiếu tên và ghim bản đồ trước khi chuyển hướng chính thức. |
+| `https://lic.ut.edu.vn/co-so-tp-thu-duc/` | `#/co-so` | Trang chủ cũ gắn nhãn Trung Mỹ Tây vào đường dẫn TP Thủ Đức. Cần đối chiếu tên và ghim bản đồ trước khi chuyển hướng chính thức. |
 | `https://lic.ut.edu.vn/tai-nguyen-thong-tin-thu-vien/` | `#/tai-nguyen` | Tổng hợp mục lục, thư viện số, 6 bộ sưu tập DSpace bổ sung và chủ đề. |
 | `https://lic.ut.edu.vn/tai-nguyen-thong-tin-thu-vien/nguon-tai-nguyen-mo/` | `#/tai-nguyen-mo` | Đã rà soát 18 mục ngoài DOAJ; nhóm theo Tiếng Việt và Ngoại văn kèm điều kiện truy cập. |
 | `https://lic.ut.edu.vn/dich-vu-thu-vien/tra-cuu-tai-lieu-va-tim-kiem-thong-tin/` | `#/tra-cuu-sach` | Gắn PDF hướng dẫn OPAC. |
@@ -37,7 +39,7 @@ Các đường dẫn dạng `#/...` là trang trong bản giao diện thử nghi
 | `https://lic.ut.edu.vn/quan-tri-mang-du-lieu-website-csdl/` | `#/du-lieu` | Quản trị website và cơ sở dữ liệu. |
 | `https://lic.ut.edu.vn/trung-tam-thong-tin-thu-vien/` | `#/gioi-thieu` | Chức năng 2 bộ phận, liên hệ công vụ; chưa đăng nhân sự cá nhân. |
 | `https://lic.ut.edu.vn/lich-su-hinh-thanh/` | `#/lich-su` | Dòng thời gian 1991–2021 theo QĐ 856/QĐ-ĐHGTVT. |
-| `https://lic.ut.edu.vn/cong-tac-vien/` | `#/cong-tac-vien` | Chia theo năm (2025, 2024, 2023), 4 thẻ ẩn danh/năm kèm chữ viết tắt và 4 nút liên hệ mẫu. |
+| `https://lic.ut.edu.vn/cong-tac-vien/` | `#/cong-tac-vien` | Chia theo năm (2025, 2024, 2023), 4 thẻ ẩn danh/năm kèm chữ viết tắt và 2 nút email và điện thoại của Trung tâm. |
 | `https://lic.ut.edu.vn/ho-tro-nghiep-vu/` | `#/ho-tro-nghiep-vu` | Trang chờ cập nhật nội dung, giữ nguyên từ chân trang gốc LIC. |
 | `https://lic.ut.edu.vn/ho-tro-tu-van/` | `#/ho-tro-tu-van` | Trang chờ cập nhật nội dung, giữ nguyên từ chân trang gốc LIC. |
 | `https://lic.ut.edu.vn/lap-trinh-phan-mem/` | `#/lap-trinh-phan-mem` | Tổng quan 3 mảng thiết kế website, ứng dụng quản lý, ứng dụng di động. |
@@ -46,7 +48,11 @@ Các đường dẫn dạng `#/...` là trang trong bản giao diện thử nghi
 | `https://lic.ut.edu.vn/noi-quy-thu-vien-2/` | `#/noi-quy` | Dẫn tới văn bản gốc và ghi chú chờ xác nhận. |
 | `https://lic.ut.edu.vn/quy-dinh-muon-tra-tai-lieu/` | `#/noi-quy` | Văn bản cũ năm 2022; giữ tham chiếu đối chiếu. |
 | `https://lic.ut.edu.vn/lien-he/` | `#/lien-he` | Dùng chung thông tin liên hệ `siteInfo`; biểu mẫu chỉ lưu cục bộ. |
-| `https://lic.ut.edu.vn/thu-vien-dien-tu/` | `#/co-so` | Lịch phục vụ hiện gắn nhãn minh họa, chờ chốt giờ từng buổi. |
+| `https://lic.ut.edu.vn/gioi-thieu-ve-truong/` | `#/uth` | Giới thiệu trường. |
+| `https://lic.ut.edu.vn/he-thong-mang-may-tinh/` | `#/giai-phap` | Hỗ trợ hạ tầng. |
+| `https://lic.ut.edu.vn/phuc-vu-ban-doc/` | `#/ban-doc` | Hỗ trợ bạn đọc. |
+| `https://lic.ut.edu.vn/xuat-ban-phat-hanh/` | `#/xuat-ban` | Hướng dẫn phát hành. |
+| `https://lic.ut.edu.vn/quan-ly-he-thong-hoc-thi-va-ho-tro-truc-tuyen/` | `#/truc-tuyen` | Hỗ trợ học trực tuyến. |
 | `https://lic.ut.edu.vn/category/thong-bao/` | `#/thong-bao` | Hỗ trợ tìm tiêu đề và lọc năm; giữ nhóm LIC và Trường khi không lọc. |
 | `https://lic.ut.edu.vn/category/tin-tuc/` | `#/tin-tuc` | Hỗ trợ tìm tiêu đề, lọc năm và phân trang. |
 
@@ -93,7 +99,7 @@ Các đường dẫn dạng `#/...` là trang trong bản giao diện thử nghi
 
 ## 3. Phân tách nội dung trình chiếu và chờ duyệt công bố
 
-- **Có thể dùng để trình chiếu ngay**: bố cục 5 khu vực thông tin, icon Reicon ở danh sách liên kết/tài nguyên/thẻ chức năng, icon nền tảng Facebook/YouTube/LinkedIn, mục **Giờ mở cửa** dạng 3 thẻ ảnh cơ sở, nút nổi **Cổng hỗ trợ UTH** (`.fab-support` có hiệu ứng tỏa vòng sáng, luôn hiện ở mọi trang phía trên nút mũi tên lên), logo 4 đối tác (Google for Education, Office 365, DEK Technologies, Lumin), chân trang 4 cột xanh đậm theo bố cục gốc LIC (kèm 5 trang con kể cả trang chờ nội dung), trang **Cộng tác viên** chia theo năm 2025/2024/2023 (12 thẻ ẩn danh kèm liên hệ mẫu), luồng tìm kiếm + giữ bộ lọc, 8 hướng dẫn chính thức, 6 bộ sưu tập DSpace, 17 nguồn tài nguyên mở đã chọn lọc, dòng thời gian 1991–2021, lọc năm + tìm tiêu đề.
+- **Bản trình diễn v5** · Tra cứu, lọc, duyệt kệ và chủ đề, chọn cơ sở, xem tin, vào nguồn học liệu, lưu tài liệu và thử các thao tác trên tài khoản mẫu. Xem [kịch bản trình thầy](nang-cap/06-ket-qua.md).
 - **Chờ nhà trường xác nhận trước khi công bố chính thức**:
   - Thời hạn mượn, số lượng sách, mức phạt và quy định gia hạn hiện hành.
   - Giờ mở cửa từng buổi, nghỉ trưa, thứ Bảy, ngày lễ của cả 3 cơ sở.

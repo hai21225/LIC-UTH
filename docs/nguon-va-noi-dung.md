@@ -4,7 +4,11 @@
 
 **Đã đối chiếu** nghĩa là có trang hoặc văn bản gốc để kiểm tra. Ngày đăng không chứng minh quy định còn hiệu lực. **Chờ xác nhận** áp dụng khi có khác biệt hoặc thông tin có thể thay đổi. **Mô phỏng** là dữ liệu chỉ để thử giao diện.
 
+Bản v5 ghi ngày chụp tồn kho cạnh danh mục và kệ sách in. Giờ trong biểu mẫu đặt phòng là lịch mẫu. Các nút mượn và gia hạn tạo phiếu thử trên trình duyệt. Xem [kết quả và phạm vi bàn giao](nang-cap/06-ket-qua.md).
+
 ## Việc cần xác nhận với nhà trường
+
+Lần [đối chiếu trực tiếp ngày 20/12/2026](nang-cap/05-diem-nghen.md) ghi riêng giờ từng buổi, ngày thứ Bảy, địa chỉ sau khi mở liên kết và vị trí quầy từ các trang LIC. Dùng mục 39–40 và bảng cơ sở trong báo cáo khi xin xác nhận. Chưa thay đổi lịch mẫu hoặc kết luận địa chỉ nào đang được sử dụng.
 
 | Nội dung | Đã thấy tại nguồn | Cách xử lý trong bản thử | Đầu mối đề xuất |
 |---|---|---|---|

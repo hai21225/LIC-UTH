@@ -4,6 +4,8 @@
 
 Mở `index.html` sau khi giải nén, hoặc chạy `npm start` rồi mở [trang chủ](http://127.0.0.1:4173/#/). Các đường dẫn bắt đầu bằng `#/` là phần cuối địa chỉ. Dùng dữ liệu thử cho biểu mẫu. Trang ngoài và PDF cần mạng.
 
+> Bản v5 có [kịch bản trình bày và kết quả kiểm tra mới](nang-cap/06-ket-qua.md). Các ca bên dưới lưu lại luồng của bản đầu.
+
 ## Buổi trình bày với trường
 
 | Bước | Thao tác | Kết quả cần thấy |

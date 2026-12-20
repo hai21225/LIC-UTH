@@ -1,4 +1,41 @@
-const types = ['Tất cả','Sách in','Tài liệu số','Luận văn','Tạp chí']
+const legacyRoutes = {
+ 'co-so-binh-thanh':'co-so/0',
+ 'co-so-quan-12':'co-so',
+ 'co-so-tp-thu-duc':'co-so',
+ 'tai-nguyen-thong-tin-thu-vien':'tai-nguyen',
+ 'tai-nguyen-thong-tin-thu-vien/nguon-tai-nguyen-mo':'tai-nguyen-mo',
+ 'dich-vu-thu-vien/tra-cuu-tai-lieu-va-tim-kiem-thong-tin':'tra-cuu-sach',
+ 'dich-vu-thu-vien/huong-dan-su-dung-tai-nguyen-thu-vien':'tai-nguyen-so',
+ 'dich-vu-thu-vien/phuc-vu-muon-tra-tai-lieu':'muon-tra',
+ 'dich-vu-thu-vien/phuc-vu-phong-doc':'phong-doc',
+ 'dich-vu-thu-vien/su-dung-may-tinh-internet':'may-tinh',
+ 'dich-vu-thu-vien/photo-scan-tai-lieu':'tap-huan',
+ 'dich-vu-thu-vien/xuat-ban-phat-hanh-tai-lieu':'xuat-ban',
+ 'nghiep-vu-thu-vien':'nghiep-vu',
+ 'phat-trien-tai-nguyen-thong-tin':'bo-sung',
+ 'dich-vu-thu-vien/ho-tro-nhanh':'ho-tro',
+ 'dich-vu-cong-nghe-thong-tin':'cntt',
+ 'dich-vu-cong-nghe-thong-tin/phan-mem-quan-ly-truong-hoc':'phan-mem',
+ 'dich-vu-cong-nghe-thong-tin/he-thong-dao-tao-truc-tuyen':'truc-tuyen',
+ 'dich-vu-cong-nghe-thong-tin/giai-phap-cntt':'giai-phap',
+ 'dich-vu-cong-nghe-thong-tin/website-va-lap-trinh-phan-mem':'website',
+ 'dich-vu-cong-nghe-thong-tin/quan-tri-tai-khoan-he-thong-thong-tin':'quan-tri',
+ 'dich-vu-cong-nghe-thong-tin/dich-vu-quet-trung-lap':'kiem-tra',
+ 'quan-ly-phong-lab-phong-hoc-phong-hop-truc-tuyen':'phong-lab',
+ 'quan-tri-mang-du-lieu-website-csdl':'du-lieu',
+ 'trung-tam-thong-tin-thu-vien':'gioi-thieu',
+ 'lich-su-hinh-thanh':'lich-su',
+ 'noi-quy-thu-vien-2':'noi-quy',
+ 'quy-dinh-muon-tra-tai-lieu':'noi-quy',
+ 'category/thong-bao':'thong-bao',
+ 'category/tin-tuc':'tin-tuc',
+ 'gioi-thieu-ve-truong':'uth',
+ 'he-thong-mang-may-tinh':'giai-phap',
+ 'phuc-vu-ban-doc':'ban-doc',
+ 'xuat-ban-phat-hanh':'xuat-ban',
+ 'quan-ly-he-thong-hoc-thi-va-ho-tro-truc-tuyen':'truc-tuyen'
+}
+const types = ['Tất cả','Sách in','Giáo trình số','Luận văn','Tạp chí']
 const fields = ['Tất cả trường','Nhan đề','Tác giả','Chủ đề','Mã tài liệu']
 const siteInfo = {
  email:'lic@ut.edu.vn',
@@ -89,6 +126,11 @@ const demoBooks = [
 }))
 // Public UTH OPAC snapshot. Subjects and descriptions are editorial.
 const catalogueDate = '19/12/2026'
+const pickupById={
+ 27292:2,27291:1,27290:1,27289:2,27288:2,27287:2,27286:2,27285:2,
+ 27282:2,27281:1,27280:2,27279:2,27276:2,27274:0,27273:0,27272:0,
+ 27270:2,27269:2,27268:2,27267:1,27266:1,27265:0,27264:0,27263:0
+}
 const printBooks = [
  [27292, "Giáo trình Quản trị học : Dùng cho sinh viên bậc đại học", "TS. Nguyễn Thị Hồng (Chủ biên), TS. Phạm Thái Hoàng, ThS. Nguyễn Tiến Đạt", "Nguyễn Thị Hồng", 2026, "Đại học Giao thông vận tải TP. Hồ Chí Minh", 171, "658", "KS1V, KS2V, KS3V", 94, 100, "Quản trị", "Các trường phái quản trị và cách nhà quản lý ra quyết định."],
  [27291, "Giáo trình Tổng quan Logistics và chuỗi cung ứng : Dành cho các chuyên ngành Logistics", "PGS.TS. Đinh Gia Huy (Chủ biên), TS. Phạm Thái Hoàng", "Đinh Gia Huy", 2026, "Giao thông vận tải", 175, "380", "KS1V, KS2V", 50, 50, "Logistics", "Mối liên hệ giữa logistics, chuỗi cung ứng và các phương thức vận tải."],
@@ -118,7 +160,7 @@ const printBooks = [
  id,title,author,lead,year,publisher,pages,ddc,stock,qty,total,subject,summary,
  type:1,opac:true,code:String(id),img:'opac-'+id,
  // Select a demo pickup point. Show the actual OPAC storage codes separately.
- campus:Number(stock.split(', ').at(-1)[2])-1
+ campus:pickupById[id]
 }))
 // DSpace handle suffixes are distinct from print and legacy IDs in this snapshot.
 const digitalBooks = [
@@ -266,8 +308,8 @@ const guides={
  'tra-cuu-sach':['Tra cứu tài liệu','Chọn loại tài liệu hoặc giữ “Tất cả”. Bạn có thể nhập từ khóa không dấu, tên tác giả hoặc mã tài liệu.','Muốn tìm ngoài danh mục mẫu, mở liên kết trực tiếp tới OPAC UTH hoặc Thư viện số DSpace ở trang kết quả. Chọn nhan đề để xem vị trí xếp giá, số bản còn và biểu ghi gốc.','tra-cuu','Tra cứu ngay'],
  'tai-nguyen-so':['Khai thác tài nguyên số','Vào Thư viện số để tìm giáo trình, luận văn và tạp chí. Chọn “Mở tại Thư viện số” trên trang chi tiết để đến biểu ghi của trường.','Để đọc toàn văn, truy cập hệ thống chính thức theo quyền của tài khoản UTH. Các tài liệu hướng dẫn bên dưới đã được kiểm tra liên kết ngày 19/12/2026.','thu-vien-so','Mở thư viện số'],
  'muon-tra':['Mượn, trả và gia hạn sách','Chọn một sách in còn bản tại thư viện, bấm Đặt mượn rồi xác nhận cơ sở nhận. Khi mượn thực tế, mang thẻ sinh viên đến đúng quầy thủ thư.','Các nguồn cũ trên website thư viện đang nêu khác nhau về thời hạn mượn và mức phạt. Mượn liên thư viện với ĐH Bách khoa TP.HCM có chính sách riêng, không áp dụng cho mượn sách nội bộ.','tai-khoan','Xem sách đang mượn'],
- 'phong-doc':['Phòng đọc và học nhóm','Khu tự học cá nhân mở theo giờ phục vụ từng cơ sở. Vui lòng để điện thoại ở chế độ im lặng và sử dụng tai nghe.','Để thảo luận nhóm, chọn phòng, ngày và khung giờ còn trống. Lịch đặt phòng trên bản thử chỉ lưu cục bộ.','dat-phong','Đặt phòng học'],
- 'may-tinh':['Sử dụng máy tính','Máy tra cứu được bố trí ở khu vực gần quầy thủ thư. Đăng nhập bằng tài khoản của trường khi được yêu cầu.','Lưu tài liệu cá nhân trước khi kết thúc phiên và đăng xuất khỏi các dịch vụ. Báo mã máy cho thủ thư nếu cần hỗ trợ.','co-so','Xem các cơ sở'],
+ 'phong-doc':['Phòng đọc và học nhóm','Xuất trình thẻ tại quầy trước khi vào phòng đọc. Vui lòng để điện thoại ở chế độ im lặng và sử dụng tai nghe.','Để thảo luận nhóm, chọn phòng, ngày và khung giờ còn trống. Lịch đặt phòng trên bản thử chỉ lưu cục bộ.','dat-phong','Đặt phòng học'],
+ 'may-tinh':['Sử dụng máy tính','Xuất trình thẻ với thủ thư trước khi sử dụng máy. Đăng nhập bằng tài khoản của trường khi được yêu cầu.','Lưu tài liệu cá nhân trước khi kết thúc phiên và đăng xuất khỏi các dịch vụ. Nếu máy hỏng, báo ngay mã máy và tình trạng cho thủ thư.','co-so','Xem các cơ sở'],
  'tap-huan':['Đào tạo và hướng dẫn','Thư viện tổ chức hướng dẫn tìm tài liệu, khai thác cơ sở dữ liệu và quản lý trích dẫn cho cá nhân hoặc nhóm lớp.','Ghi rõ chủ đề cần hướng dẫn, số người tham dự và thời gian dự kiến trong phiếu liên hệ hoặc dùng tài liệu tập huấn bên dưới.','lien-he','Liên hệ thư viện'],
  'xuat-ban':['Xuất bản, phát hành tài liệu','Giảng viên có nhu cầu phát hành giáo trình có thể liên hệ bộ phận nghiệp vụ để được hướng dẫn quy trình tiếp nhận.','Chuẩn bị thông tin tác giả, tên học phần, đề cương và đơn vị phụ trách trước khi liên hệ.','lien-he','Liên hệ nghiệp vụ'],
  'nghiep-vu':['Nghiệp vụ thư viện','Bộ phận nghiệp vụ tiếp nhận tài liệu, biên mục và phân loại theo chủ đề. Mã tài liệu dùng để phân biệt các ấn bản trong kho.','Nếu thông tin trên mục lục chưa đúng với cuốn sách bạn đang cầm, vui lòng gửi tên sách và mã tài liệu cho thủ thư.','lien-he','Báo thông tin cần sửa'],
@@ -292,17 +334,16 @@ const guideGroups={
  it:['phan-mem','truc-tuyen','giai-phap','website','quan-tri','kiem-tra','phong-lab','du-lieu'],
  about:['uth','lich-su','cong-tac-vien','noi-quy']
 }
-const quick=[['Laptop','Thư viện số','thu-vien-so'],['Database','Cơ sở dữ liệu','co-so-du-lieu'],['BookOpen','Mượn & trả sách','muon-tra'],['CalendarCheck','Đặt phòng học','dat-phong'],['Location','Cơ sở thư viện','co-so']]
-const resourceLinks=[['Tra cứu tài liệu','tra-cuu'],['Thư viện số','thu-vien-so'],['Cơ sở dữ liệu','co-so-du-lieu'],['Tài nguyên mở','tai-nguyen-mo'],['Sách mới','sach-moi']]
+const quick=[['Laptop','Thư viện số','thu-vien-so'],['Database','Cơ sở dữ liệu','co-so-du-lieu'],['BookOpen','Mượn & trả sách','muon-tra'],['CalendarCheck','Đặt phòng học','dat-phong'],['Clock','Giờ mở cửa','co-so']]
+const resourceLinks=[['Tra cứu tài liệu','tra-cuu'],['Thư viện số','thu-vien-so'],['Cơ sở dữ liệu','co-so-du-lieu'],['Tài nguyên mở','tai-nguyen-mo'],['Sách in','sach-moi']]
 const aboutLinks=[['Về trường UTH','uth'],['Lịch sử hình thành UTH','lich-su'],['Cộng tác viên','cong-tac-vien'],['Cơ sở thư viện','co-so'],['Nội quy','noi-quy']]
 const nav=[
- ['Trang chủ',''],
  ['Tài nguyên','tai-nguyen',resourceLinks],
- ['Dịch vụ','dich-vu',[['Mượn, trả và gia hạn','muon-tra'],['Đặt phòng học','dat-phong'],['Dịch vụ CNTT','cntt'],['Hướng dẫn sử dụng','huong-dan']]],
- ['Tin tức','tin-tuc'],
- ['Giới thiệu','gioi-thieu',aboutLinks],
- ['Liên hệ','lien-he']
+ ['Dịch vụ','dich-vu',[['Mượn, trả và gia hạn','muon-tra'],['Đặt phòng học','dat-phong'],['Cơ sở & giờ mở cửa','co-so'],['Dịch vụ CNTT','cntt'],['Quét trùng lặp · Turnitin','kiem-tra'],['Hỗ trợ bạn đọc','ho-tro']]],
+ ['Hướng dẫn','huong-dan'],
+ ['Giới thiệu','gioi-thieu',aboutLinks]
 ]
+const extraNav=[['Tin tức & sự kiện','tin-tuc'],['Thông báo','thong-bao'],['Liên hệ','lien-he'],['Cơ sở & giờ mở cửa','co-so'],['Hỗ trợ bạn đọc','ho-tro']]
 const excerpts={
  5:'Khi khảo sát một nút giao, hãy ghi nhận dòng xe theo từng hướng trong cùng một khoảng thời gian. Tách riêng các chuyển động rẽ giúp nhận ra những xung đột mà tổng lưu lượng có thể che khuất.',
  6:'Khoảng cách ngắn nhất chưa chắc tạo ra tuyến giao hàng có chi phí thấp nhất. Để so sánh hai vị trí đặt kho, cần tính thêm thời gian chờ tại cổng cảng, tải trọng và giờ tiếp nhận của khách hàng.',

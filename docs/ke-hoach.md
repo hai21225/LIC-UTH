@@ -1,5 +1,7 @@
 # Kế hoạch dựng lại giao diện Thư viện UTH
 
+> **[Bản trình diễn v5](nang-cap/06-ket-qua.md)** · Xem [kế hoạch nâng cấp giao diện](nang-cap/README.md) và [các nhiệm vụ mới](nang-cap/03-cong-viec.md). Các dấu hoàn thành bên dưới thuộc đợt dựng bản thử ngày 19/12/2026.
+
 **Bản trình bày ngày 19/12/2026** · [Nguồn và nội dung cần duyệt](nguon-va-noi-dung.md) · [Kịch bản kiểm tra](kiem-thu.md) · [Bàn giao và chuyển hướng](ban-giao-va-chuyen-huong.md)
 
 Mục tiêu của bản trình bày là để sinh viên tìm được tài liệu, biết đến đâu và biết hỏi ai. Nhà trường có thể duyệt thứ tự thông tin, cách đọc trên điện thoại và đường đi tới các hệ thống đang vận hành ngay cả khi chưa có kết nối dữ liệu.

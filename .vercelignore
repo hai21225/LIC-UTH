@@ -6,6 +6,7 @@ docs
 AGENTS.md
 README.md
 check.cjs
+check-browser.cjs
 server.cjs
 prepare.mjs
 package-lock.json

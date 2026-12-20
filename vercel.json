@@ -7,7 +7,7 @@
   "cleanUrls": false,
   "redirects": [
     {
-      "source": "/:path((?!assets/|index\\.html|styles\\.css|data\\.js|pages\\.js|app\\.js|favicon\\.ico|robots\\.txt).+)",
+      "source": "/:path((?!assets/|index\\.html|styles\\.css|data\\.js|pages\\.js|app\\.js|motion\\.js|favicon\\.ico|robots\\.txt).+)",
       "destination": "/#/:path",
       "permanent": false
     }
@@ -16,7 +16,7 @@
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
     }
   ]
