@@ -20,10 +20,21 @@ function contactLinks(){
  return `<div class="contact-links"><a href="tel:${siteInfo.phoneHref}">${ic('Phone',17)}${siteInfo.phone}</a><a href="mailto:${siteInfo.email}">${ic('Envelope',17)}${siteInfo.email}</a></div>`
 }
 const savedLabel=()=>ic('Bookmark',24)+(state.saved.length?`<small>${state.saved.length}</small>`:'' )+'<span class="sr">Tài liệu đã lưu</span>'
+const menuIcons={
+ 'tra-cuu':'Search','thu-vien-so':'Laptop','co-so-du-lieu':'Database','tai-nguyen-mo':'Globe','sach-moi':'Book',
+ 'muon-tra':'BookBookmark','dat-phong':'CalendarCheck','co-so':'ClockCircle',cntt:'Monitor','kiem-tra':'DocumentText','ho-tro':'Headphones',
+ 'tra-cuu-sach':'Search','tai-nguyen-so':'BookOpen',uth:'Building','lich-su':'CalendarDays','cong-tac-vien':'Users','noi-quy':'Clipboard',
+ 'tin-tuc':'Notebook','thong-bao':'Bell','lien-he':'Envelope'
+}
+const menuLinks=items=>items.map(([title,path])=>link(path,ic(menuIcons[path],20)+title)).join('')
 function header(){
- const extra=extraNav.map(([t,u])=>link(u,t)).join('')
+ const extra=menuLinks(extraNav)
  const current=nav.find(([,url,sub])=>url===route||sub?.some(([,path])=>path===route))
- return `<div class="wrap bar">${brand()}<nav id="nav" aria-label="Điều hướng chính">${nav.map(([t,u,sub])=>`<div class="navgroup ${current?.[1]===u?'active':''}">${sub?`<button data-op="menu" aria-expanded="false">${t}${ic('ChevronDown',15)}</button><div class="submenu">${[[t,u],...sub].map(([s,a])=>link(a,s)).join('')}</div>`:link(u,t)}</div>`).join('')}<div class="mobile-links">${extra}${contactLinks()}</div></nav><div class="nav-shade"></div>
+ const primary=nav.map(([title,url,sub])=>{
+  const dropdown=sub?`<button data-op="menu" aria-label="Menu ${title}" aria-expanded="false">${ic('ChevronDown',15)}</button><div class="submenu">${menuLinks(sub)}</div>`:''
+  return `<div class="navgroup ${current?.[1]===url?'active':''}">${link(url,title)}${dropdown}</div>`
+ }).join('')
+ return `<div class="wrap bar">${brand()}<nav id="nav" aria-label="Điều hướng chính">${primary}<div class="mobile-links">${extra}${contactLinks()}</div></nav><div class="nav-shade"></div>
  <div class="actions">${ib('top','ChevronUp','Lên đầu trang','back-top')}${ib('find','Search','Tra cứu tài liệu','find')}${link('da-luu',savedLabel(),'saved')}${link('tai-khoan',ic('User',19)+'<span class="account-label">Tài khoản</span>','account')}<div class="navgroup extra-menu">${btn('menu',ic('Menu',25),'','aria-label="Mở rộng điều hướng" aria-expanded="false"')}<div class="submenu">${extra}${contactLinks()}</div></div>
  ${btn('mobile',ic('Menu',26),'mobile','aria-label="Menu" aria-controls="nav" aria-expanded="false"')}</div></div>
  <a class="fab-support" target="_blank" rel="noopener" href="https://${siteInfo.supportUrl}" aria-label="Mở Cổng hỗ trợ UTH trong tab mới" title="Cổng hỗ trợ UTH">${ic('Headphones',24)}</a>`
@@ -51,7 +62,7 @@ function searchSuggestions(raw=''){
  return services+list.map(b=>link('sach/'+b.id,`<span>${esc(b.title)}<small>${types[b.type]} · ${b.year}</small></span>`+ic('ArrowUpRight',16))).join('')+link('tra-cuu?q='+encodeURIComponent(raw),'Xem kết quả cho “'+esc(raw)+'”'+ic('ArrowRight',16))
 }
 function searchBox(){
- return `<form class="searchbar" id="search" role="search">${!route?choice('type',['Mọi loại',...types.slice(1)]):''}${choice('field',fields,p.get('field'))}<input type="search" aria-label="Từ khóa" name="q" value="${esc(p.get('q'))}" placeholder="Tên sách, tác giả, mã…" maxlength="150" autocomplete="off" aria-controls="search-suggestions"><button class="primary">${ic('Search',22)}Tìm kiếm</button><div id="search-suggestions" class="search-suggestions" role="region" aria-label="Gợi ý tìm kiếm">${searchSuggestions(p.get('q')||'')}</div></form>`
+ return `<form class="searchbar" id="search" role="search">${!route?choice('type',['Mọi loại',...types.slice(1)]):''}${choice('field',fields,p.get('field'))}<input type="search" aria-label="Từ khóa" name="q" value="${esc(p.get('q'))}" placeholder="Tên sách, tác giả, mã…" maxlength="150" autocomplete="off" aria-controls="search-suggestions"><kbd class="kbd-hint" aria-hidden="true">/</kbd><button class="primary">${ic('Search',22)}Tìm kiếm</button><div id="search-suggestions" class="search-suggestions" role="region" aria-label="Gợi ý tìm kiếm">${searchSuggestions(p.get('q')||'')}</div></form>`
 }
 function cover(b){
  const img=`<img loading="lazy" src="assets/books/${b.img}.jpg" alt="">`
@@ -87,15 +98,23 @@ function storyList(items=stories){
  return grid(items.map(({id:slug,date,title,img,lead},i)=>link('tin-tuc/'+slug+archivePath('tin-tuc'),
   `<img loading="lazy" src="assets/${img}-preview.jpg" alt=""><div><small>${date} · ${sourceName(items[i])}</small><${tag} class="story-title">${esc(title)}</${tag}>${i===0?`<p>${esc(lead)}</p>`:''}</div>`,'story')),route?'news-list':'featured-story')
 }
-const branchList=()=>grid(campuses.map((c,i)=>link('co-so/'+i,`<img loading="lazy" src="assets/cs${i+1}-preview.jpg" alt=""><h2 class="story-title">Cơ sở ${i+1} · ${c.name} ${ic('ArrowUpRight')}</h2><p>${c.address}<br>${c.room}</p><span class="branch-hours">${hours(c)}</span>`,'story')))
+function campusStatus(c){
+ const now=new Date(),day=now.getDay()
+ const hhmm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')
+ const end=day===0?'':day===6?c.sat:c.end
+ if(end&&hhmm>=c.start&&hhmm<end)return `<span class="live-badge open">Đang mở cửa · đến ${end}</span>`
+ return `<span class="live-badge closed">${end&&hhmm<c.start?'Sắp mở cửa · '+c.start:'Đang đóng cửa · Mở lại '+c.start}</span>`
+}
+const branchList=()=>grid(campuses.map((c,i)=>link('co-so/'+i,`<img loading="lazy" src="assets/cs${i+1}-preview.jpg" alt=""><h2 class="story-title">Cơ sở ${i+1} · ${c.name} ${ic('ArrowUpRight')}</h2><p>${c.address}<br>${c.room}</p><span class="branch-hours">${hours(c)}</span>${campusStatus(c)}`,'story')))
 function campusPhoto(i){
+ if(i===-1)return '<img fetchpriority="high" src="assets/library.jpg" alt="">'
  return `<picture class="campus-${i}"><source media="(max-width:767px)" srcset="assets/cs${i+1}-preview.jpg"><img fetchpriority="high" src="assets/cs${i+1}.jpg" alt=""></picture>`
 }
-const photoLabel=i=>link('co-so/'+i,ic('Location',17)+'<span><span class="photo-prefix">Phòng đọc · </span>'+campuses[i].name+'</span>','photo-caption')
+const photoLabel=i=>i===-1?'':link('co-so/'+i,ic('Location',17)+'<span><span class="photo-prefix">Phòng đọc · </span>'+campuses[i].name+'</span>','photo-caption')
 function campusPanel(i){
  const c=campuses[i],tag=route?'h2':'h3'
  return `<img loading="lazy" src="assets/cs${i+1}.jpg" alt="Phòng đọc ${c.name}"><div>
- <${tag} class="room-title">${c.room}</${tag}><p>${c.address} · ${ext('www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.address),'Xem bản đồ')}</p>
+ ${campusStatus(c)}<${tag} class="room-title">${c.room}</${tag}><p>${c.address} · ${ext('www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.address),'Xem bản đồ')}</p>
  <p class="hint">${siteInfo.hoursNote}</p>
  <dl>${row('Thứ 2 – Thứ 6',c.start+' – '+c.end)}${row('Thứ 7',c.sat?c.start+' – '+c.sat:'Nghỉ')}${row('Chủ nhật, lễ','Nghỉ')}</dl>
  <div class="buttons">${link('dat-phong?campus='+i,'Đặt phòng học','primary')}${more('co-so/'+i,'Xem cơ sở')}</div></div>`
@@ -120,13 +139,20 @@ function partnersBand(){
  return `<section class="band">${heading('Các đối tác')}<div class="partners-grid">${partners.map(([name,url,logo])=>`<a class="partner-card" target="_blank" rel="noopener" href="https://${esc(url)}" title="${esc(name)}" aria-label="${esc(name)}"><img loading="lazy" src="assets/${logo}" alt="${esc(name)}"></a>`).join('')}</div></section>`
 }
 function topicIndex(){
- return `<div class="topic-tags">${subjects.slice(1).map((s,i)=>link('tra-cuu?subject='+(i+1),s+`<small>${books.filter(b=>b.subject===s).length}<span class="sr"> tài liệu</span></small>`)).join('')}</div>`
+ return `<div class="topic-tags">${subjects.slice(1).map((s,i)=>link('tra-cuu?subject='+(i+1),`<span>${s}</span><small>${books.filter(b=>b.subject===s).length}<span class="sr"> tài liệu</span></small>`)).join('')}</div>`
 }
 function home(){
- return `<section class="hero"><div id="photo">${campusPhoto(slide)}</div><div class="wrap">
+ const scenes=['Bìa thư viện',...campuses.map(c=>'Phòng đọc '+c.name)]
+ return `<section class="hero hero-visual">
+ <div id="photo">${campusPhoto(slide)}</div>
+ <div class="wrap hero-stage">
  <div class="finder">
  <div class="hero-copy"><div class="eyebrow">Trường Đại học Giao thông vận tải TP.HCM</div>
- <h1>Thư viện UTH</h1><p class="hero-intro">Tìm sách in, giáo trình số và luận văn tại UTH.</p>
+ <h1>Thư viện <em>UTH<svg class="flight" aria-hidden="true" viewBox="0 0 640 260" fill="none">
+ <path class="ink-line" pathLength="1" d="M3 202 Q102 177 218 196 Q148 193 88 207" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+ <path class="trail" d="M230 196 C370 205 455 93 388 105 S358 261 569 56" stroke="currentColor" stroke-width="2" stroke-dasharray="7 8"/>
+ <g class="plane"><path d="M558 33 636 4 606 79 589 52Z" fill="currentColor"/><path d="M589 52 636 4 580 46 579 70Z" fill="var(--fold)"/><path d="M579 70 589 52 596 63Z" fill="var(--white)"/></g>
+ </svg></em></h1><p class="hero-intro">Tra cứu sách, giáo trình số và luận văn tại UTH.</p>
  </div><div class="hero-search"><span class="search-label sr">Bạn muốn tìm học liệu nào?</span>
  <div class="categories" role="group" aria-label="Loại tài liệu">${types.map((t,i)=>btn('type:'+i,t,'',`aria-pressed="${i===0}"`)).join('')}</div>
  ${searchBox()}
@@ -134,23 +160,29 @@ function home(){
  <div class="search-options">${btn('advanced',ic('Sliders',18)+'<span><span class="search-prefix">Tìm kiếm </span>nâng cao</span>','advanced')}
  ${ext('opacthuvien.ut.edu.vn/opac/','Mục lục OPAC')}${ext('thuvienso.ut.edu.vn/home','Kho số DSpace')}</div></div>
  </div>
- <div id="photo-label" aria-live="off">${photoLabel(slide)}</div>
- </div></section>
+ <div class="book-fan" aria-hidden="true">${[1,2,0].map(i=>cover(featuredBooks[i])).join('')}</div>
+ <div class="hero-controls">
+ ${btn('explore',ic('ArrowRight',18)+'Khám phá học liệu','explore')}
+ <div id="photo-label" aria-live="polite">${photoLabel(slide)}</div>
+ <div class="hero-dots" role="group" aria-label="Chọn ảnh thư viện">${scenes.map((name,i)=>btn('slide:'+(i-1),'0'+(i+1),'hero-dot',`aria-pressed="${i-1===slide}" aria-label="${name}" title="${name}"`)).join('')}</div>
+ ${ib('slide-prev','ChevronLeft','Ảnh trước','hero-nav prev')}${ib('slide-next','ChevronRight','Ảnh tiếp theo','hero-nav next')}
+ </div></div>
  <div class="shortcut"><div class="wrap">${quick.map(([n,t,u])=>link(u,ic(n,30)+t)).join('')}${link('huong-dan',ic('BookBookmark',26)+'Hướng dẫn','guide-shortcut')}</div></div>
- <section class="discovery"><div class="wrap">
- <div class="heading"><h2>Khám phá học liệu</h2>${groupButtons(types.slice(1).map((t,i)=>t+' <small>'+books.filter(b=>b.type===i+1).length+'</small>'),'shelf',0,'Duyệt học liệu theo nhóm')}${more(shelfPath(0))}</div>
+ </section>
+ <section class="discovery" tabindex="-1"><div class="wrap">
+ <div class="heading"><h2>Khám phá <em>học liệu</em></h2>${groupButtons(types.slice(1).map((t,i)=>t+' <small>'+books.filter(b=>b.type===i+1).length+'</small>'),'shelf',0,'Duyệt học liệu theo nhóm')}${more(shelfPath(0))}</div>
  <div class="shelf-frame">
   <div class="shelf" id="book-shelf" role="region" aria-label="Kệ học liệu" tabindex="0">${shelf(0)}</div>
   <div class="arrows">${ib('back','ChevronLeft','Học liệu trước')}${ib('forth','ChevronRight','Học liệu tiếp theo')}</div>
  </div>
  <div class="shelf-status"><small id="shelf-position" aria-live="off"></small><small id="shelf-note">${shelfNote(0)}</small></div></div></section>
- <section class="resources"><div class="wrap"><div class="resource-copy"><h2>Tài nguyên nghiên cứu</h2><p>Tìm nguồn cho bài tập, đồ án và luận văn, ngay cả khi bạn ở ngoài trường.</p></div>
+ <section class="resources"><div class="wrap"><div class="resource-copy"><h2>Tài nguyên <em>nghiên cứu</em></h2><p>Tìm nguồn cho bài tập, đồ án và luận văn, ngay cả khi bạn ở ngoài trường.</p></div>
  <div class="learning-links">${learningLinks.map(([n,t,u,desc])=>link(u,ic(n,28)+`<span>${t}<small>${desc}</small></span>`+ic('ArrowRight',17))).join('')}</div>
  </div></section>
- <section class="topics"><div class="wrap">${heading('Duyệt theo chủ đề','tra-cuu')}${topicIndex()}</div></section>
- <section class="hours"><div class="wrap">${heading('Cơ sở & giờ mở cửa','co-so',groupButtons(campuses.map(c=>c.name),'campus',selectedCampus,'Chọn cơ sở'))}
+ <section class="topics"><div class="wrap">${heading('Duyệt theo <em>chủ đề</em>','tra-cuu')}${topicIndex()}</div></section>
+ <section class="hours"><div class="wrap">${heading('Cơ sở & <em>giờ mở cửa</em>','co-so',groupButtons(campuses.map(c=>c.name),'campus',selectedCampus,'Chọn cơ sở'))}
  <div id="campus-panel" aria-live="polite">${campusPanel(selectedCampus)}</div></div></section>
- <section class="updates"><div class="wrap updates-grid"><section>${heading('Tin chọn lọc','tin-tuc')}${storyList(stories.filter(x=>x.id==='hop-tac-thu-vien-bach-khoa-2025'))}</section>
+ <section class="updates"><div class="wrap updates-grid"><section>${heading('Tin <em>thư viện</em>','tin-tuc')}${storyList(stories.filter(x=>x.id==='hop-tac-thu-vien-bach-khoa-2025'))}</section>
  <section>${heading('Thông báo lưu trữ','thong-bao')}${noticeList(notices.filter(x=>['ngay-sach-van-hoa-doc-2026','muon-lien-thu-vien-bach-khoa','khai-thac-co-so-du-lieu-2022'].includes(x.id)))}</section></div></section>
  <div class="partners-band"><div class="wrap">${partnersBand()}</div></div>`
 }
@@ -399,10 +431,10 @@ function bookDisplay(items){
  return `<div class="book-display" aria-hidden="true">${items.map(cover).join('')}</div>`
 }
 function libraryResources(){
- const formats=[['Sách in','sach-moi'],['Giáo trình số','thu-vien-so?type=2'],['Luận văn','tra-cuu?type=3'],['Tạp chí','tra-cuu?type=4']]
- return page('Tài nguyên thư viện',`<div class="resource-index"><div class="collection-art">
- ${bookDisplay([featuredBooks[0],...types.slice(2).map((_,i)=>digitalBooks.find(b=>b.type===i+2))])}<div class="format-links">${formats.map(([name,path])=>link(path,name)).join('')}</div></div>
- <div class="source-links">${resourceLinks.filter(([,path])=>path!=='sach-moi').map(([name,path])=>more(path,name)).join('')}</div></div>
+ const formats=[['Sách in','sach-moi',featuredBooks[0],1],['Giáo trình số','thu-vien-so?type=2',digitalBooks.find(b=>b.type===2),2],['Luận văn','tra-cuu?type=3',digitalBooks.find(b=>b.type===3),3],['Tạp chí','tra-cuu?type=4',digitalBooks.find(b=>b.type===4),4]]
+ const descriptions={'tra-cuu':'Tìm nhanh sách in, giáo trình và luận văn','thu-vien-so':'Đọc giáo trình, luận văn và tạp chí trực tuyến','co-so-du-lieu':'Tra cứu bài báo và cơ sở dữ liệu học thuật','tai-nguyen-mo':'Kho học liệu và tạp chí truy cập tự do'}
+ return page('Tài nguyên thư viện',`<div class="resource-index"><div class="book-display format-cards">${formats.map(([name,path,book,type])=>link(path,`${cover(book)}<strong>${name}</strong><small>${books.filter(b=>b.type===type).length} tài liệu</small>`,'format-card')).join('')}</div>
+ <div class="source-links">${resourceLinks.filter(([,path])=>path!=='sach-moi').map(([name,path])=>link(path,`${ic(menuIcons[path],22)}<span><strong>${name}</strong><small>${descriptions[path]}</small></span>${ic('ArrowRight',18)}`,'source-card')).join('')}</div></div>
  <section class="band">${heading('Tra cứu theo chủ đề')}${topicIndex()}</section>${communityList()}`)
 }
 function savedIntro(){
@@ -438,7 +470,7 @@ function renderPage(){
  }
  if(route==='huong-dan'){
   const groups=[...new Set(guideDocs.map(d=>d.group))]
-  return page('Hướng dẫn sử dụng',`<div class="guide-start">${more('tra-cuu-sach','Tìm sách')}${more('muon-tra','Mượn và gia hạn')}${more('tai-nguyen-so','Đọc tài liệu số')}${more('kiem-tra','Kiểm tra Turnitin')}</div>`+groups.map(g=>`<section class="band guide-group"><h2>${g}</h2>${guideDocList(guideDocs.filter(d=>d.group===g))}</section>`).join('')+`<section class="band"><h2>Hướng dẫn thao tác theo dịch vụ</h2>${linksList(guideGroups.library.map(k=>[guides[k][0],k,guides[k][1]]))}</section>`)
+  return page('Hướng dẫn sử dụng',`<div class="guide-start">${guideLinks.map(([title,url])=>more(url,title)).join('')}</div>`+groups.map(g=>`<section class="band guide-group"><h2>${g}</h2>${guideDocList(guideDocs.filter(d=>d.group===g))}</section>`).join('')+`<section class="band"><h2>Hướng dẫn thao tác theo dịch vụ</h2>${linksList(guideGroups.library.map(k=>[guides[k][0],k,guides[k][1]]))}</section>`)
  }
  if(route==='cntt'){
   const items=guideGroups.it.map(k=>[guides[k][0],k,guides[k][1]])

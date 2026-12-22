@@ -21,7 +21,7 @@ Mở index.html bằng trình duyệt. Gói ZIP cần giải nén trước khi m
 1. Gõ “logistics” để xem 7 tài liệu. Thử tìm “dinh gia huy” theo tác giả hoặc “27290” theo mã tài liệu.
 2. Mở Giáo trình Quản trị Logistics, chọn Lưu tài liệu và Đặt mượn thử. Kiểm tra phiếu ở Tài khoản, thử hủy đặt và gia hạn một cuốn khác.
 3. Chọn Thư viện số, tìm “kiến trúc máy tính” rồi bấm “Mở tại Thư viện số”. Xem thử bộ lọc Luận văn và Tạp chí.
-4. Đổi cơ sở bằng mũi tên trên ảnh hoặc chọn cơ sở trong phần giờ mở cửa. Chọn Đặt phòng học, chọn ngày và giờ rồi bấm Lưu lịch phòng mẫu. Xem và hủy lịch ở Tài khoản.
+4. Dùng mũi tên hoặc vuốt trên ảnh bìa để xem ba phòng đọc. Chọn một gáy sách ở phần Duyệt theo chủ đề để lọc tài liệu. Trong phần Cơ sở & giờ mở cửa, chọn cơ sở rồi bấm Đặt phòng học, chọn ngày và giờ rồi bấm Lưu lịch phòng mẫu. Xem và hủy lịch ở Tài khoản.
 5. Dùng Tài khoản → Đặt lại dữ liệu mẫu để bắt đầu lại. Dữ liệu lưu riêng theo trình duyệt và địa chỉ trang. Một số trình duyệt có thể giới hạn lưu trữ khi mở tệp trực tiếp.
 6. Mở một tin hoặc thông báo, cuộn xuống rồi thử menu và nút “Lên đầu trang”. Trên màn hình dưới 1360 px, nút nằm trong thanh điều hướng để tránh che nội dung. Các bài khác nằm bên phải trên màn hình rộng hoặc bên dưới bài trên màn hình nhỏ. Khi bật giảm chuyển động, nút đưa bạn về đầu trang ngay lập tức.
 
@@ -58,7 +58,7 @@ Thông tin điều hướng tham khảo https://lic.ut.edu.vn/ và https://opact
 - https://lic.ut.edu.vn/co-so-tp-thu-duc/
 - https://lic.ut.edu.vn/co-so-quan-12/
 
-Ảnh đầu trang và biểu mẫu đặt phòng dùng ảnh phòng đọc từ LIC. Đây là hình minh họa theo cơ sở, không phải ảnh riêng của từng phòng học nhóm. Bản xem trước của ảnh cơ sở và tin tức có đuôi -preview.jpg. Ảnh minh họa Unsplash từ phiên bản cũ có nguồn bên dưới.
+Ảnh bìa kệ sách và ảnh ở mục Tài nguyên nghiên cứu là ảnh minh họa có sẵn trong dự án. Ba ảnh phòng đọc tiếp theo và ảnh trong biểu mẫu đặt phòng lấy từ LIC. Đây là hình minh họa theo cơ sở, không phải ảnh riêng của từng phòng học nhóm. Bản xem trước của ảnh cơ sở và tin tức có đuôi -preview.jpg. Ảnh minh họa Unsplash từ phiên bản cũ có nguồn bên dưới.
 
 - https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0
 - https://images.unsplash.com/photo-1523240795612-9a054b0db644

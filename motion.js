@@ -2,7 +2,7 @@ const libraryMotion=(()=>{
  const active=new Map()
  const media=typeof window.matchMedia==='function'?window.matchMedia('(prefers-reduced-motion: reduce)'):null
  const ease='cubic-bezier(.22,1,.36,1)'
- let observer,resize,arrowObserver
+ let resize,arrowObserver,entryObserver
  const enabled=()=>media&&!media.matches
  function interrupt(root){
   for(const [el,animation] of active){
@@ -11,7 +11,7 @@ const libraryMotion=(()=>{
  }
  function clear(){
   arrowObserver?.disconnect()
-  observer?.disconnect()
+  entryObserver?.disconnect()
   resize?.disconnect()
   for(const animation of active.values())animation.cancel()
   active.clear()
@@ -44,7 +44,11 @@ const libraryMotion=(()=>{
    const box=el.getBoundingClientRect()
    return box.right>rect.left+12&&box.left<rect.right-12
   })
-  cards.forEach((el,i)=>play(el,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,delay:Math.min(i,5)*24,fill:'backwards'}))
+  stagger(cards,shelf.querySelector('.digital-row')?'translateX(-24px)':'perspective(950px) rotateY(54deg)',0,52)
+ }
+ function stagger(items,transform,delay=0,step=36){
+  const frames=[{opacity:.2,transform},{opacity:1,transform:'none'}]
+  items.forEach((el,i)=>play(el,frames,{duration:520,easing:'cubic-bezier(.3,.55,.3,1)',delay:delay+i*step,fill:'backwards'}))
  }
  function captureShelf(){
   const shelf=document.querySelector('.shelf')
@@ -78,10 +82,56 @@ const libraryMotion=(()=>{
   layer.className='photo-layer'
   layer.innerHTML=html
   container.append(layer)
-  const animation=play(layer,[{opacity:0},{opacity:1}],{duration:1250,easing:'ease-in-out'})
+  const animation=play(layer,[{opacity:0},{opacity:1}],{duration:400})
   const settle=()=>{if(layer.isConnected&&container.lastElementChild===layer)for(const old of [...container.children])if(old!==layer)old.remove()}
   if(animation)animation.finished.then(settle).catch(()=>{})
   else settle()
+ }
+ function standBooks(el,observer,seen){
+  // Different spine heights share a baseline, including on the two-row mobile shelf.
+  const bottom=el.offsetTop+el.offsetHeight
+  const row=[...el.parentElement.children].filter(book=>Math.abs(book.offsetTop+book.offsetHeight-bottom)<2)
+  row.forEach((book,i)=>{
+   seen.add(book)
+   observer.unobserve(book)
+   if(book.contains(document.activeElement))return
+   play(book,[
+    {opacity:.3,transform:'rotate(-10deg) scaleY(.9)'},
+    {opacity:1,transform:'rotate(1.5deg)',offset:.7},
+    {transform:'none'}
+   ],{duration:490,delay:i*38,easing:'ease-out',fill:'backwards'})
+  })
+ }
+ function revealSections(enter){
+  entryObserver=new IntersectionObserver((entries,observer)=>{
+   const seen=new Set()
+   for(const {target,isIntersecting} of entries){
+    if(!isIntersecting||seen.has(target))continue
+    observer.unobserve(target)
+    if(target.contains(document.activeElement))continue
+    if(target.matches('.shelf'))books()
+    else if(target.matches('.topic-tags a'))standBooks(target,observer,seen)
+    else if(target.matches('.resource-copy')){
+     stagger([target],'translateX(-42px) skewX(-5deg)')
+    }else if(target.matches('.learning-links')){
+     stagger([...target.children],'translateX(52px)',0,85)
+    }else if(target.matches('#campus-panel')){
+     const [photo,info]=target.children
+     stagger([photo],'translateY(-18px) rotate(-4deg) scale(.91)')
+     stagger([info],'translateX(-22px)',110)
+    }else if(target.matches('.story')){
+     stagger([target],'perspective(950px) rotateX(-18deg) translateY(24px)')
+    }else if(target.matches('.notice')){
+     stagger([target.querySelector('time')],'perspective(350px) rotateX(-85deg)')
+    }else if(target.matches('.partners-grid')){
+     stagger(target.querySelectorAll('img'),'scale(.68)',0,70)
+    }else stagger([target],'translateY(16px)')
+   }
+  })
+  const blocks='.discovery .heading,.shelf,.resource-copy,.learning-links,.topics .heading,.topics .topic-tags a,.hours .heading,.hours #campus-panel,.updates .story,.updates .notice,.partners-grid'
+  document.querySelectorAll(blocks).forEach(el=>{
+   if(enter||el.getBoundingClientRect().top>=innerHeight)entryObserver.observe(el)
+  })
  }
  function init(enter=true){
   if(!document.querySelectorAll)return
@@ -98,28 +148,12 @@ const libraryMotion=(()=>{
   }
   if(!enabled())return
   if(enter&&document.querySelector('.campus-detail'))campus()
+  if(!tabs)return
+  revealSections(enter)
   if(enter){
-   play(document.querySelector('.hero-copy'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:300})
+   play(document.querySelector('.hero-copy'),[{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}],{duration:540})
+   stagger(document.querySelectorAll('.shortcut a'),'translateY(12px)',120)
   }
-  observer=new IntersectionObserver(entries=>{
-   for(const entry of entries){
-    if(!entry.isIntersecting)continue
-    const el=entry.target
-    observer.unobserve(el)
-    el.dataset.motionSeen='true'
-    if(el.contains(document.activeElement))continue
-    if(el.matches('.discovery')){
-     play(el.querySelector('.heading'),[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}])
-     books()
-    }else if(el.matches('.hours')){
-     play(el.querySelector('.heading'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}])
-     campus()
-    }else play(el,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:320})
-   }
-  },{threshold:.1,rootMargin:'0px 0px -20px 0px'})
-  document.querySelectorAll('.discovery,.resources,.topics,.hours,.updates,.homepage .partners-grid').forEach(el=>{
-   if(!el.dataset.motionSeen)observer.observe(el)
-  })
  }
  media?.addEventListener('change',()=>{clear();init(false)})
  document.addEventListener('focusin',e=>{

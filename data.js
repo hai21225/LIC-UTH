@@ -335,10 +335,11 @@ const guideGroups={
 const quick=[['Laptop','Thư viện số','thu-vien-so'],['Database','Cơ sở dữ liệu','co-so-du-lieu'],['BookOpen','Mượn & trả sách','muon-tra'],['CalendarCheck','Đặt phòng học','dat-phong'],['Clock','Giờ mở cửa','co-so']]
 const resourceLinks=[['Tra cứu tài liệu','tra-cuu'],['Thư viện số','thu-vien-so'],['Cơ sở dữ liệu','co-so-du-lieu'],['Tài nguyên mở','tai-nguyen-mo'],['Sách in','sach-moi']]
 const aboutLinks=[['Về trường UTH','uth'],['Lịch sử hình thành UTH','lich-su'],['Cộng tác viên','cong-tac-vien'],['Cơ sở thư viện','co-so'],['Nội quy','noi-quy']]
+const guideLinks=[['Tìm sách','tra-cuu-sach'],['Mượn và gia hạn','muon-tra'],['Đọc tài liệu số','tai-nguyen-so'],['Kiểm tra Turnitin','kiem-tra']]
 const nav=[
  ['Tài nguyên','tai-nguyen',resourceLinks],
  ['Dịch vụ','dich-vu',[['Mượn, trả và gia hạn','muon-tra'],['Đặt phòng học','dat-phong'],['Cơ sở & giờ mở cửa','co-so'],['Dịch vụ CNTT','cntt'],['Quét trùng lặp · Turnitin','kiem-tra'],['Hỗ trợ bạn đọc','ho-tro']]],
- ['Hướng dẫn','huong-dan'],
+ ['Hướng dẫn','huong-dan',guideLinks],
  ['Giới thiệu','gioi-thieu',aboutLinks]
 ]
 const extraNav=[['Tin tức & sự kiện','tin-tuc'],['Thông báo','thong-bao'],['Liên hệ','lien-he'],['Cơ sở & giờ mở cửa','co-so'],['Hỗ trợ bạn đọc','ho-tro']]

@@ -292,6 +292,46 @@ async function upgrade({ctx,page,go,$,click,ev}){
  await page.keyboard.press('Escape')
 }
 
+async function homeScroll({page,go,ev}){
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await go()
+ await page.evaluate(()=>document.fonts.ready)
+ const y=await ev(()=>{
+  const offset=Math.round(document.querySelector('.shelf').getBoundingClientRect().top-innerHeight+160)
+  scrollTo(0,offset)
+  return offset
+ })
+ await page.waitForFunction(()=>document.querySelector('.shelf .book').getAnimations().length>0)
+ await page.waitForTimeout(750)
+ assert.equal(await ev(()=>scrollY),y)
+ assert(await ev(()=>{
+  const hero=document.querySelector('.hero').getBoundingClientRect()
+  const next=document.querySelector('.discovery').getBoundingClientRect()
+  return hero.top<0&&hero.bottom>0&&Math.abs(hero.bottom-next.top)<1
+ }))
+ await ev(()=>scrollBy(0,-100))
+ await page.waitForTimeout(400)
+ assert.equal(await ev(()=>scrollY),y-100)
+ await ev(()=>scrollBy(0,100))
+ await page.waitForTimeout(100)
+ assert.equal(await ev(()=>document.querySelector('.shelf .book').getAnimations().length),0)
+ await page.setViewportSize({width:390,height:720})
+ await ev(()=>{
+  const rack=document.querySelector('.topics .topic-tags')
+  scrollBy(0,rack.getBoundingClientRect().top-innerHeight+130)
+ })
+ await page.waitForFunction(()=>document.querySelector('.topics .topic-tags a').getAnimations().length>0)
+ const movingSpines=()=>ev(()=>[...document.querySelectorAll('.topics .topic-tags a')].flatMap((el,i)=>el.getAnimations().length?[i]:[]))
+ assert.deepEqual(await movingSpines(),[0,1,2,3,4,5])
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.waitForFunction(()=>!document.querySelector('.topics .topic-tags a').getAnimations().length)
+ await ev(()=>scrollBy(0,250))
+ await page.waitForTimeout(100)
+ assert.deepEqual(await movingSpines(),[])
+ await page.keyboard.press('/')
+ assert(await ev(()=>document.activeElement.matches('#search input[type=search]')))
+}
+
 async function motionPlayback({page,go,$,click,ev}){
  await page.emulateMedia({reducedMotion:'no-preference'})
  await go()
@@ -358,25 +398,112 @@ async function motionPlayback({page,go,$,click,ev}){
  assert.equal(await ev(()=>document.querySelector('h1').textContent),'Thư viện số')
 }
 
-async function cleanSurfaces({page,go,ev}){
+async function cleanSurfaces({page,go,click,ev}){
  await go('')
  assert.equal(await ev(()=>getComputedStyle(document.querySelector('main'),'::before').backgroundImage),'none')
  assert.equal(await ev(()=>getComputedStyle(document.querySelector('#header')).backdropFilter),'none')
- assert.equal(await ev(()=>getComputedStyle(document.querySelector('.brand img')).filter),'none')
+ assert(await ev(()=>document.querySelector('#photo img').src.endsWith('/library.jpg')))
+ assert.equal(await page.locator('.hero-dot[aria-pressed=true]').innerText(),'01')
  assert.equal(await page.locator('.footer-links summary .icon').first().isHidden(),true)
+ await click('[data-op="slide:0"]')
+ assert.equal(await ev(()=>slide),0)
+ assert.equal(await page.locator('[data-op="slide:0"]').getAttribute('aria-pressed'),'true')
+ await click('[data-op="slide-next"]')
+ assert.equal(await ev(()=>slide),1)
+ await click('[data-op="slide-next"]')
+ await click('[data-op="slide-next"]')
+ assert.equal(await ev(()=>slide),-1)
+ await click('.explore')
+ await page.waitForSelector('.pinned')
+ assert.equal(await ev(()=>getComputedStyle(document.querySelector('.brand img')).filter),'none')
+ assert.equal(await ev(()=>document.activeElement.matches('.discovery')),true)
+ await click('.topics a[href="#/tra-cuu?subject=2"]')
+ await page.waitForURL(base+'tra-cuu?subject=2')
  await go('tra-cuu')
  assert.equal(await ev(()=>getComputedStyle(document.querySelector('main'),'::before').backgroundImage),'none')
  await go('tai-nguyen')
  assert.equal(await ev(()=>[...document.querySelectorAll('.book-display .cover')].every(el=>getComputedStyle(el).transform==='none')),true)
+ assert.equal(await ev(()=>{const h=[...document.querySelectorAll('.format-card .cover')].map(el=>el.getBoundingClientRect().height);return h.length===4&&h.every(v=>Math.abs(v-h[0])<1)}),true)
  await page.setViewportSize({width:390,height:844})
  await go('')
  assert.equal(await page.locator('.footer-links summary .icon').first().isVisible(),true)
+}
+
+async function headerMenus({page,go,$,ev}){
+ await go()
+ await page.evaluate(()=>document.fonts.ready)
+ assert(await ev(()=>[...document.querySelectorAll('#header .submenu a,#nav .mobile-links a')].every(link=>link.querySelector('.icon svg[aria-hidden=true]'))))
+ for(const width of [768,954,1440]){
+  await page.setViewportSize({width,height:686})
+  assert(await ev(()=>{
+   const centers=[...document.querySelectorAll('.brand,#nav .navgroup>a,.account')].map(el=>{
+    const r=el.getBoundingClientRect()
+    return r.top+r.height/2
+   })
+   return centers.length===6&&Math.max(...centers)-Math.min(...centers)<2
+  }),width+'px single header row')
+  for(const group of await page.locator('#header .navgroup').all()){
+   await group.hover()
+   const toggle=group.locator('button')
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true')
+   await page.waitForTimeout(180)
+   assert(await group.locator('.submenu').isVisible())
+   assert.equal(await group.locator('.submenu').evaluate(el=>el.getAnimations({subtree:true}).length),0)
+   await group.locator('.submenu a').first().hover()
+   assert.equal(await page.locator('.submenu:visible').count(),1)
+  }
+  await page.mouse.move(10,500)
+  await $('.extra-menu .submenu').waitFor({state:'hidden'})
+ }
+ const first=$('#nav .navgroup>button')
+ await first.press('Enter')
+ await page.keyboard.press('Tab')
+ assert(await ev(()=>document.activeElement.matches('#nav .submenu a')))
+ await page.keyboard.press('Escape')
+ assert.equal(await first.getAttribute('aria-expanded'),'false')
+
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.setViewportSize({width:954,height:686})
+ const groups=page.locator('#nav .navgroup')
+ await groups.nth(0).hover()
+ const panel=$('#nav .navgroup.open .submenu')
+ await panel.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
+ const start=await panel.boundingBox()
+ await groups.nth(1).hover()
+ const mid=await panel.boundingBox()
+ await panel.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
+ const end=await panel.boundingBox()
+ assert(start.x<=mid.x&&mid.x<end.x,'menu slides from the previous group')
+ assert.equal(await page.locator('.submenu:visible').count(),1)
+ const services=groups.nth(1).locator('.submenu')
+ await page.mouse.move(10,500)
+ await page.waitForFunction(()=>{
+  const style=getComputedStyle(document.querySelector('#nav .navgroup:nth-child(2) .submenu'))
+  return style.pointerEvents==='none'&&style.opacity>0&&style.opacity<1
+ })
+ await groups.nth(1).hover()
+ await services.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
+ assert.equal(await services.evaluate(el=>getComputedStyle(el).opacity),'1')
+ await page.mouse.move(10,500)
+ await services.waitFor({state:'hidden'})
 }
 
 async function portalFlows({page,go,$,click,ev}){
  for(const width of [320,375,390,768,1024,1440]){
   await page.setViewportSize({width,height:844})
   await go()
+  await page.evaluate(()=>document.fonts.ready)
+  assert(await ev(()=>{
+   const plane=document.querySelector('.plane').getBoundingClientRect()
+   const topics=document.querySelector('.topics .topic-tags')
+   const form=document.querySelector('#search')
+   return plane.left>=0 && plane.right<=innerWidth && topics.scrollWidth<=topics.clientWidth+1 &&
+    (innerWidth>=768||form.querySelector('.primary').offsetWidth>=form.clientWidth-12)
+  }),width+'px cover and subject shelf')
+  if(width<768)await click('.mobile')
+  assert.deepEqual(await page.locator('#nav .navgroup>a:visible').allTextContents(),['Tài nguyên','Dịch vụ','Hướng dẫn','Giới thiệu'])
+  if(width<768)await page.keyboard.press('Escape')
+  assert.equal(await page.locator('.updates h2').first().textContent(),'Tin thư viện')
   assert.equal(await page.locator('.shortcut small,.shortcut-campus,footer .fab-support').count(),0)
   assert.equal(await $('.shortcut a[href*="dat-phong"]').getAttribute('href'),'#/dat-phong')
   assert.equal(await $('.shortcut a[href="#/co-so"]').getAttribute('href'),'#/co-so')
@@ -449,7 +576,7 @@ async function digitalPages({page,go,$,click,ev}){
 async function main(){
  const browser=await chromium.launch({channel:'chrome'})
  try {
-  for(const test of [cleanSurfaces,digitalPages,searchAndSync,library,upgrade,motionPlayback,portalFlows,layout])await run(browser,test)
+  for(const test of [cleanSurfaces,digitalPages,searchAndSync,library,upgrade,homeScroll,motionPlayback,headerMenus,portalFlows,layout])await run(browser,test)
  } finally {
   await browser.close()
  }
