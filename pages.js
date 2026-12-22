@@ -150,8 +150,10 @@ function home(){
  <div class="hero-copy"><div class="eyebrow">Trường Đại học Giao thông vận tải TP.HCM</div>
  <h1>Thư viện <em>UTH<svg class="flight" aria-hidden="true" viewBox="0 0 640 260" fill="none">
  <path class="ink-line" pathLength="1" d="M3 202 Q102 177 218 196 Q148 193 88 207" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
- <path class="trail" d="M230 196 C370 205 455 93 388 105 S358 261 569 56" stroke="currentColor" stroke-width="2" stroke-dasharray="7 8"/>
- <g class="plane"><path d="M558 33 636 4 606 79 589 52Z" fill="currentColor"/><path d="M589 52 636 4 580 46 579 70Z" fill="var(--fold)"/><path d="M579 70 589 52 596 63Z" fill="var(--white)"/></g>
+ <defs><marker id="paper-plane" orient="auto" markerUnits="strokeWidth" markerWidth="45" markerHeight="36" viewBox="-33 -36 90 72" refX="0" refY="0">
+ <path d="M-21 -35 55 0 -19 32 -12 1Z" fill="currentColor"/><path d="M-12 1 55 0 -14 -10 -32 6Z" fill="var(--fold)"/><path d="M-32 6 -12 1 -19 11Z" fill="var(--white)"/>
+ </marker></defs>
+ <path id="flight-route" stroke="currentColor" stroke-width="2" stroke-dasharray="7 9" marker-end="url(#paper-plane)" d="M230 196 C305 202 417 157 417 96 C417 74 399 56 377 56 S337 74 337 96 C337 133 374 161 416 133 C446 113 453 65 484 34"/>
  </svg></em></h1><p class="hero-intro">Tra cứu sách, giáo trình số và luận văn tại UTH.</p>
  </div><div class="hero-search"><span class="search-label sr">Bạn muốn tìm học liệu nào?</span>
  <div class="categories" role="group" aria-label="Loại tài liệu">${types.map((t,i)=>btn('type:'+i,t,'',`aria-pressed="${i===0}"`)).join('')}</div>

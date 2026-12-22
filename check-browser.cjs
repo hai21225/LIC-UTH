@@ -332,6 +332,44 @@ async function homeScroll({page,go,ev}){
  assert(await ev(()=>document.activeElement.matches('#search input[type=search]')))
 }
 
+async function paperFlight({page,go}){
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await go()
+ await page.evaluate(()=>document.fonts.ready)
+ await page.locator('.hero-copy').evaluate(el=>el.getAnimations().forEach(a=>a.finish()))
+ // Isolate the rendered plane from the dashed line when sampling the endpoint.
+ await page.addStyleTag({content:'#paper-plane path{fill:#ff00ff}'})
+ for(const width of [1280,390,954]){
+  await page.setViewportSize({width,height:844})
+  await page.waitForFunction(()=>{
+   const animation=document.querySelector('#flight-route').getAnimations()[0]
+   return animation?.effect.getTiming().duration===(innerWidth<768?1120:2320)
+  })
+  for(const [zoom,progress] of [[.8,.35],[1,.45],[1.25,.55],[.8,.99],[1.25,.99],[1,.5]]){
+   const clip=await page.evaluate(([zoom,progress])=>{
+    document.documentElement.style.zoom=zoom
+    const path=document.querySelector('#flight-route'),animation=path.getAnimations()[0]
+    const {delay,duration}=animation.effect.getTiming()
+    animation.pause()
+    animation.currentTime=delay+duration*progress
+    const point=path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM())
+    return {x:Math.floor(point.x)-2,y:Math.floor(point.y)-2,width:5,height:5}
+   },[zoom,progress])
+   const pixels=await page.screenshot({clip})
+   const attached=await page.evaluate(async png=>{
+    const image=new Image()
+    image.src='data:image/png;base64,'+png
+    await image.decode()
+    const ctx=document.createElement('canvas').getContext('2d')
+    ctx.drawImage(image,0,0)
+    const data=ctx.getImageData(0,0,5,5).data
+    return data.some((r,i)=>i%4===0&&r>220&&data[i+1]<40&&data[i+2]>220)
+   },pixels.toString('base64'))
+   assert(attached,width+'px at '+zoom+'x: plane covers the path endpoint')
+  }
+ }
+}
+
 async function motionPlayback({page,go,$,click,ev}){
  await page.emulateMedia({reducedMotion:'no-preference'})
  await go()
@@ -494,10 +532,11 @@ async function portalFlows({page,go,$,click,ev}){
   await go()
   await page.evaluate(()=>document.fonts.ready)
   assert(await ev(()=>{
-   const plane=document.querySelector('.plane').getBoundingClientRect()
+   const route=document.querySelector('#flight-route')
+   const end=route.getPointAtLength(route.getTotalLength()).matrixTransform(route.getScreenCTM())
    const topics=document.querySelector('.topics .topic-tags')
    const form=document.querySelector('#search')
-   return plane.left>=0 && plane.right<=innerWidth && topics.scrollWidth<=topics.clientWidth+1 &&
+   return end.x>0 && end.x<innerWidth && topics.scrollWidth<=topics.clientWidth+1 &&
     (innerWidth>=768||form.querySelector('.primary').offsetWidth>=form.clientWidth-12)
   }),width+'px cover and subject shelf')
   if(width<768)await click('.mobile')
@@ -576,7 +615,7 @@ async function digitalPages({page,go,$,click,ev}){
 async function main(){
  const browser=await chromium.launch({channel:'chrome'})
  try {
-  for(const test of [cleanSurfaces,digitalPages,searchAndSync,library,upgrade,homeScroll,motionPlayback,headerMenus,portalFlows,layout])await run(browser,test)
+  for(const test of [cleanSurfaces,digitalPages,searchAndSync,library,upgrade,homeScroll,paperFlight,motionPlayback,headerMenus,portalFlows,layout])await run(browser,test)
  } finally {
   await browser.close()
  }

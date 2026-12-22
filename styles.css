@@ -152,7 +152,7 @@ nav .navgroup.open>button .icon{transform:rotate(180deg)}
 .eyebrow:before{content:"";width:44px;height:1px;background:currentColor;flex-shrink:0}
 .hero h1{color:var(--white);font:600 clamp(72px,8vw,122px)/1.12 var(--display);margin:14px 0 0;letter-spacing:-.055em;white-space:nowrap}
 .hero h1 em{color:var(--sun);position:relative;font-weight:480}
-.flight{position:absolute;left:0;top:-44%;width:292%;pointer-events:none;overflow:visible;}
+.flight{position:absolute;left:0;top:-44%;width:292%;pointer-events:none;overflow:visible}
 .book-fan{display:none}
 @media(min-width:1024px){
  .finder{width:56%}
@@ -166,8 +166,6 @@ nav .navgroup.open>button .icon{transform:rotate(180deg)}
  .hero h1{font-size:clamp(74px,7.4vw,114px)}
  .flight{z-index:1}
  .hero-copy{z-index:1}
- .plane{translate:-110px -35px}
- .trail{transform:scaleX(.78);transform-origin:230px 196px}
 }
 .hero-intro{color:var(--white);font-size:clamp(16px,1.32vw,20px);margin:18px 0 clamp(28px,4vh,48px);line-height:1.55}
 .categories{display:flex;gap:clamp(18px,2.3vw,36px);margin-bottom:12px}
@@ -865,15 +863,15 @@ dialog:has(#advanced){padding-bottom:0}
  .homepage{--bar-height:67px}
  .homepage main h2{font-size:clamp(25px,6.4vw,32px)}
  .hero-stage{padding:48px 0 16px}
- .trail{display:none}
- .plane{translate:-300px -36px}
+ #flight-route{d:path("M230 196 C302 188 251 92 292 44")}
  .shortcut{padding-bottom:12px}
  #photo img{object-position:64% center}
  #photo:after{background:linear-gradient(0deg,var(--night) 5%,rgba(var(--shade),.84) 45%,rgba(var(--shade),.64) 78%,rgba(var(--shade),.84))}
  .finder{width:100%}
  .eyebrow{font-size:clamp(9px,2.45vw,12px);gap:8px;letter-spacing:.06em}
  .eyebrow:before{width:22px}
- .hero h1{font-size:clamp(40px,12.6vw,86px);margin-top:12px}
+ .hero-copy{container-type:inline-size}
+ .hero h1{font-size:clamp(38px,14cqi,86px);margin-top:12px}
  .hero-intro{font-size:14px;margin:16px 0 24px;text-wrap:balance}
  .categories,.search-prompts{display:none}
  .searchbar{display:grid;grid-template-columns:1fr;padding:6px}
@@ -1141,15 +1139,7 @@ dialog:has(#advanced){padding-bottom:0}
  .topics .topic-tags a{transform-origin:center bottom}
  .updates .story,.updates .notice time{transform-origin:center top}
  @keyframes write{from{stroke-dashoffset:1}}
- @keyframes fly{0%{transform:translate(-368px,156px) rotate(46deg) scale(.25);opacity:0}30%{transform:translate(-240px,120px) rotate(-6deg) scale(.8);opacity:1}47%{transform:translate(-210px,64px) rotate(-126deg)}64%{transform:translate(-230px,116px) rotate(-274deg)}100%{transform:rotate(-360deg)}}
  .ink-line{stroke-dasharray:1;animation:write .75s .32s var(--motion-ease) backwards}
- @keyframes trace{from{clip-path:inset(0 65% 0 0)}to{clip-path:inset(0)}}
- .trail{animation:trace 1.55s .64s ease-in-out backwards}
- .plane{transform-origin:center;transform-box:fill-box;animation:fly 1.55s .64s ease-in-out backwards}
-}
-@media(max-width:767px) and (prefers-reduced-motion:no-preference){
- @keyframes take-off{from{transform:translate(-70px,70px) scale(.35);opacity:0}}
- .plane{animation:take-off .9s .6s var(--motion-ease) backwards}
 }
 @media(prefers-reduced-motion:reduce){
  .topics .topic-tags a:is(:hover,:focus-visible){translate:none;outline:3px solid var(--brand);outline-offset:1px}

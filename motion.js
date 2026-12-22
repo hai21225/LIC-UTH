@@ -1,6 +1,7 @@
 const libraryMotion=(()=>{
  const active=new Map()
  const media=typeof window.matchMedia==='function'?window.matchMedia('(prefers-reduced-motion: reduce)'):null
+ const compact=window.matchMedia?.('(max-width: 767px)')
  const ease='cubic-bezier(.22,1,.36,1)'
  let resize,arrowObserver,entryObserver
  const enabled=()=>media&&!media.matches
@@ -27,6 +28,33 @@ const libraryMotion=(()=>{
   animation.finished.catch(()=>{}).finally(()=>{if(active.get(el)===animation)active.delete(el)})
   return animation
  }
+ function fly(route){
+  const previous=active.get(route)
+  const time=previous?.currentTime
+  previous?.cancel()
+  const length=route.getTotalLength(),steps=Math.ceil(length/8)
+  const pointAt=distance=>{
+   const p=route.getPointAtLength(distance)
+   return p.x.toFixed(2)+' '+p.y.toFixed(2)
+  }
+  const points=Array.from({length:steps+1},(_,i)=>pointAt(length*i/steps))
+  // Equal command counts let the browser interpolate the path. The last point carries the plane.
+  const frames=points.map((tip,i)=>{
+   const path=(points[0]+' ').repeat(steps-i)+points.slice(0,i).join(' ')
+   const tangent=pointAt(Math.max(0,length*i/steps-1))
+   return {d:`path("M${path} L${tangent} ${tip}")`,strokeWidth:.6+1.4*i/steps,opacity:Math.min(1,10*i/steps)}
+  })
+  const duration=compact.matches?1120:2320,delay=1080
+  const animation=play(route,frames,{duration,delay,easing:'cubic-bezier(.25,.12,.66,1)',fill:'backwards'})
+  if(previous&&animation){
+   const progress=(time-delay)/previous.effect.getTiming().duration
+   animation.currentTime=time<=delay?time:delay+duration*progress
+  }
+ }
+ compact?.addEventListener('change',()=>{
+  const route=document.querySelector('#flight-route')
+  if(active.has(route))fly(route)
+ })
  function switchers(){
   const group=document.querySelector('.discovery .switcher')
   const selected=group?.querySelector('[aria-pressed=true]')
@@ -151,6 +179,7 @@ const libraryMotion=(()=>{
   if(!tabs)return
   revealSections(enter)
   if(enter){
+   fly(document.querySelector('#flight-route'))
    play(document.querySelector('.hero-copy'),[{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}],{duration:540})
    stagger(document.querySelectorAll('.shortcut a'),'translateY(12px)',120)
   }
