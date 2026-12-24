@@ -1,9 +1,8 @@
 const libraryMotion=(()=>{
  const active=new Map()
  const media=typeof window.matchMedia==='function'?window.matchMedia('(prefers-reduced-motion: reduce)'):null
- const compact=window.matchMedia?.('(max-width: 767px)')
  const ease='cubic-bezier(.22,1,.36,1)'
- let resize,arrowObserver,entryObserver
+ let resize,arrowObserver,entryObserver,harborObserver,harborCleanup
  const enabled=()=>media&&!media.matches
  function interrupt(root){
   for(const [el,animation] of active){
@@ -14,6 +13,8 @@ const libraryMotion=(()=>{
   arrowObserver?.disconnect()
   entryObserver?.disconnect()
   resize?.disconnect()
+  harborObserver?.disconnect()
+  harborCleanup?.()
   for(const animation of active.values())animation.cancel()
   active.clear()
   const photo=document.querySelector?.('#photo')
@@ -28,33 +29,64 @@ const libraryMotion=(()=>{
   animation.finished.catch(()=>{}).finally(()=>{if(active.get(el)===animation)active.delete(el)})
   return animation
  }
- function fly(route){
-  const previous=active.get(route)
-  const time=previous?.currentTime
-  previous?.cancel()
-  const length=route.getTotalLength(),steps=Math.ceil(length/8)
-  const pointAt=distance=>{
-   const p=route.getPointAtLength(distance)
-   return p.x.toFixed(2)+' '+p.y.toFixed(2)
+ function openBook(){
+  if(!enabled())return
+  const reader=document.querySelector('.subject-reader'),pages=reader?.querySelector('.subject-reader-pages')
+  if(!pages)return
+  reader.classList.add('is-opening')
+  pages.inert=true
+  const finish=()=>{reader.classList.remove('is-opening');pages.inert=false}
+  const animation=reader.querySelector('.book-opening').getAnimations()[0]
+  if(animation)animation.finished.then(finish,finish)
+  else finish()
+ }
+ function harbor(){
+  const scene=document.querySelector('.knowledge-harbor')
+  if(!scene)return
+  const control=scene.querySelector('[data-op=motion]')
+  control.disabled=!enabled()
+  control.textContent=enabled()?(scene.classList.contains('motion-paused')?'Tiếp tục chuyển động':'Tạm dừng chuyển động'):'Đã giảm chuyển động'
+  if(!enabled())return
+  harborObserver=new IntersectionObserver(([entry])=>scene.classList.toggle('motion-outside',!entry.isIntersecting))
+  harborObserver.observe(scene)
+  const world=scene.querySelector('.harbor-world')
+  let frame
+  const reset=()=>{
+   cancelAnimationFrame(frame)
+   world.style.removeProperty('--tilt-x')
+   world.style.removeProperty('--tilt-y')
   }
-  const points=Array.from({length:steps+1},(_,i)=>pointAt(length*i/steps))
-  // Equal command counts let the browser interpolate the path. The last point carries the plane.
-  const frames=points.map((tip,i)=>{
-   const path=(points[0]+' ').repeat(steps-i)+points.slice(0,i).join(' ')
-   const tangent=pointAt(Math.max(0,length*i/steps-1))
-   return {d:`path("M${path} L${tangent} ${tip}")`,strokeWidth:.6+1.4*i/steps,opacity:Math.min(1,10*i/steps)}
-  })
-  const duration=compact.matches?1120:2320,delay=1080
-  const animation=play(route,frames,{duration,delay,easing:'cubic-bezier(.25,.12,.66,1)',fill:'backwards'})
-  if(previous&&animation){
-   const progress=(time-delay)/previous.effect.getTiming().duration
-   animation.currentTime=time<=delay?time:delay+duration*progress
+  const move=e=>{
+   if(e.pointerType!=='mouse'||scene.classList.contains('motion-paused'))return
+   cancelAnimationFrame(frame)
+   frame=requestAnimationFrame(()=>{
+    if(!enabled()||!scene.isConnected||scene.classList.contains('motion-paused'))return
+    const box=scene.getBoundingClientRect()
+    world.style.setProperty('--tilt-x',((.5-(e.clientY-box.top)/box.height)*10).toFixed(2)+'deg')
+    world.style.setProperty('--tilt-y',(((e.clientX-box.left)/box.width-.5)*14).toFixed(2)+'deg')
+   })
+  }
+  scene.addEventListener('pointermove',move)
+  scene.addEventListener('pointerleave',reset)
+  scene.addEventListener('pointercancel',reset)
+  harborCleanup=()=>{
+   reset()
+   scene.removeEventListener('pointermove',move)
+   scene.removeEventListener('pointerleave',reset)
+   scene.removeEventListener('pointercancel',reset)
   }
  }
- compact?.addEventListener('change',()=>{
-  const route=document.querySelector('#flight-route')
-  if(active.has(route))fly(route)
- })
+ function toggleHarbor(){
+  const scene=document.querySelector('.knowledge-harbor'),control=scene.querySelector('[data-op=motion]')
+  const paused=scene.classList.toggle('motion-paused')
+  control.setAttribute('aria-pressed',paused)
+  control.textContent=paused?'Tiếp tục chuyển động':'Tạm dừng chuyển động'
+  if(paused){
+   const world=scene.querySelector('.harbor-world')
+   world.style.removeProperty('--tilt-x')
+   world.style.removeProperty('--tilt-y')
+  }
+ }
  function switchers(){
   const group=document.querySelector('.discovery .switcher')
   const selected=group?.querySelector('[aria-pressed=true]')
@@ -163,6 +195,7 @@ const libraryMotion=(()=>{
  }
  function init(enter=true){
   if(!document.querySelectorAll)return
+  harbor()
   const tabs=document.querySelector('.discovery .switcher')
   if(tabs){
    switchers()
@@ -179,7 +212,6 @@ const libraryMotion=(()=>{
   if(!tabs)return
   revealSections(enter)
   if(enter){
-   fly(document.querySelector('#flight-route'))
    play(document.querySelector('.hero-copy'),[{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}],{duration:540})
    stagger(document.querySelectorAll('.shortcut a'),'translateY(12px)',120)
   }
@@ -190,5 +222,9 @@ const libraryMotion=(()=>{
    if(el.contains(e.target)){animation.cancel();active.delete(el)}
   }
  })
- return {init,clear,switchers,captureShelf,shelf,campus,photo}
+ document.addEventListener('pointerover',e=>{
+  const book=e.target.closest('.subject-shelf>a')
+  if(book)interrupt(book)
+ })
+ return {init,clear,switchers,captureShelf,shelf,campus,photo,toggleHarbor,openBook}
 })()

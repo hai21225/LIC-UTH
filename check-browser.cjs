@@ -63,9 +63,11 @@ async function searchAndSync({ctx,page,go,$,click,ev}){
  await click('.quick-save')
  assert.equal(await $('.filter-toggle').getAttribute('aria-expanded'),'true')
  await go('')
- await click('#search .choice:has(input[name=field]) summary')
+ await click('.advanced')
+ await click('#advanced .choice:has(input[name=field]) summary')
  for(let j=0;j<6;j++)await page.keyboard.press('Tab')
  assert.equal(await ev(()=>!!document.querySelector('.picker[open]')),false)
+ await page.keyboard.press('Escape')
  for(const width of [320,390,768,1024,1440]){
   await page.setViewportSize({width,height:844})
   await go('tra-cuu?q='+'a'.repeat(150))
@@ -222,6 +224,7 @@ async function upgrade({ctx,page,go,$,click,ev}){
  await settle()
  const x=await ev(()=>document.querySelector('.shelf').scrollLeft)
  await page.locator('.shelf .book>a').last().click()
+ await click('.subject-reader .buttons a')
  await page.goBack()
  await settle()
  assert.equal(await $('#search [name=q]').inputValue(),'khoa hoc')
@@ -305,9 +308,9 @@ async function homeScroll({page,go,ev}){
  await page.waitForTimeout(750)
  assert.equal(await ev(()=>scrollY),y)
  assert(await ev(()=>{
-  const hero=document.querySelector('.hero').getBoundingClientRect()
+  const previous=document.querySelector('.shortcut').getBoundingClientRect()
   const next=document.querySelector('.discovery').getBoundingClientRect()
-  return hero.top<0&&hero.bottom>0&&Math.abs(hero.bottom-next.top)<1
+  return previous.bottom>0&&Math.abs(previous.bottom-next.top)<1
  }))
  await ev(()=>scrollBy(0,-100))
  await page.waitForTimeout(400)
@@ -332,42 +335,42 @@ async function homeScroll({page,go,ev}){
  assert(await ev(()=>document.activeElement.matches('#search input[type=search]')))
 }
 
-async function paperFlight({page,go}){
+async function spatialLibrary({page,go,click,ev}){
  await page.emulateMedia({reducedMotion:'no-preference'})
  await go()
  await page.evaluate(()=>document.fonts.ready)
- await page.locator('.hero-copy').evaluate(el=>el.getAnimations().forEach(a=>a.finish()))
- // Isolate the rendered plane from the dashed line when sampling the endpoint.
- await page.addStyleTag({content:'#paper-plane path{fill:#ff00ff}'})
- for(const width of [1280,390,954]){
-  await page.setViewportSize({width,height:844})
-  await page.waitForFunction(()=>{
-   const animation=document.querySelector('#flight-route').getAnimations()[0]
-   return animation?.effect.getTiming().duration===(innerWidth<768?1120:2320)
-  })
-  for(const [zoom,progress] of [[.8,.35],[1,.45],[1.25,.55],[.8,.99],[1.25,.99],[1,.5]]){
-   const clip=await page.evaluate(([zoom,progress])=>{
-    document.documentElement.style.zoom=zoom
-    const path=document.querySelector('#flight-route'),animation=path.getAnimations()[0]
-    const {delay,duration}=animation.effect.getTiming()
-    animation.pause()
-    animation.currentTime=delay+duration*progress
-    const point=path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM())
-    return {x:Math.floor(point.x)-2,y:Math.floor(point.y)-2,width:5,height:5}
-   },[zoom,progress])
-   const pixels=await page.screenshot({clip})
-   const attached=await page.evaluate(async png=>{
-    const image=new Image()
-    image.src='data:image/png;base64,'+png
-    await image.decode()
-    const ctx=document.createElement('canvas').getContext('2d')
-    ctx.drawImage(image,0,0)
-    const data=ctx.getImageData(0,0,5,5).data
-    return data.some((r,i)=>i%4===0&&r>220&&data[i+1]<40&&data[i+2]>220)
-   },pixels.toString('base64'))
-   assert(attached,width+'px at '+zoom+'x: plane covers the path endpoint')
-  }
+ const world=page.locator('.harbor-world')
+ const box=await page.locator('.harbor-scene').boundingBox()
+ await page.mouse.move(box.x+box.width*.8,box.y+box.height*.7)
+ await page.waitForFunction(()=>document.querySelector('.harbor-world').style.getPropertyValue('--tilt-y')!=='')
+ assert.notEqual(await world.evaluate(el=>getComputedStyle(el).transform),'none')
+ await click('[data-op=motion]')
+ assert.equal(await page.locator('[data-op=motion]').getAttribute('aria-pressed'),'true')
+ assert.equal(await ev(()=>getComputedStyle(document.querySelector('.harbor-ship')).animationPlayState),'paused')
+ assert.equal(await world.evaluate(el=>el.style.getPropertyValue('--tilt-y')),'')
+ await page.locator('[data-op=motion]').press('Enter')
+ assert.equal(await page.locator('[data-op=motion]').getAttribute('aria-pressed'),'false')
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.waitForFunction(()=>document.querySelector('[data-op=motion]').disabled)
+ assert(await page.locator('[data-op=motion]').isDisabled())
+ assert.equal(await ev(()=>document.querySelector('.harbor-ship').getAnimations().length),0)
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.waitForFunction(()=>!document.querySelector('[data-op=motion]').disabled)
+ assert(await page.locator('[data-op=motion]').isEnabled())
+ await page.locator('.journeys').scrollIntoViewIfNeeded()
+ await page.waitForFunction(()=>document.querySelector('.knowledge-harbor').classList.contains('motion-outside'))
+ assert.equal(await ev(()=>getComputedStyle(document.querySelector('.harbor-car')).animationPlayState),'paused')
+ for(const [kind,q] of [['ship','hang hai'],['truck','logistics'],['car','o to']]){
+  await go()
+  await click('.journey-'+kind)
+  await page.waitForSelector('.result-head')
+  assert.equal(await ev(()=>p.get('q')),q)
+  assert(await page.locator('.listing .book').count()>0)
  }
+ await go()
+ await page.locator('.harbor-book-link').press('Enter')
+ await page.waitForURL(base+'sach/27281')
+ assert((await page.locator('h1').textContent()).includes('tàu thủy'))
 }
 
 async function motionPlayback({page,go,$,click,ev}){
@@ -417,7 +420,7 @@ async function motionPlayback({page,go,$,click,ev}){
  assert.equal(await ev(()=>[...document.querySelector('#campus-panel').children].flatMap(e=>e.getAnimations()).filter(a=>a.playState==='running').length),0)
  await go()
  await $('#search [name=q]').focus()
- assert.equal(await ev(()=>document.querySelector('.hero-search').getAnimations().length),0)
+ assert.equal(await ev(()=>document.querySelector('.catalogue-search-body').getAnimations().length),0)
  await page.keyboard.type('27290')
  await click('#search .primary')
  await page.waitForURL(base+'tra-cuu?q=27290')
@@ -427,7 +430,7 @@ async function motionPlayback({page,go,$,click,ev}){
  await click('[data-op="shelf:1"]')
  await click('[data-op="campus:2"]')
  await page.waitForTimeout(100)
- assert.equal(await ev(()=>[...document.querySelectorAll('.hero-copy,.hero-search,.shelf,.shelf .book,#campus-panel>*')].flatMap(e=>e.getAnimations()).filter(a=>a.playState==='running').length),0)
+ assert.equal(await ev(()=>[...document.querySelectorAll('.hero-copy,.catalogue-search-body,.shelf,.shelf .book,#campus-panel>*')].flatMap(e=>e.getAnimations()).filter(a=>a.playState==='running').length),0)
  assert(await ev(()=>[...document.querySelectorAll('.shelf .book')].every(e=>getComputedStyle(e).opacity==='1')))
  await page.emulateMedia({reducedMotion:'no-preference'})
  await click('[data-op="campus:0"]')
@@ -456,6 +459,7 @@ async function cleanSurfaces({page,go,click,ev}){
  assert.equal(await ev(()=>getComputedStyle(document.querySelector('.brand img')).filter),'none')
  assert.equal(await ev(()=>document.activeElement.matches('.discovery')),true)
  await click('.topics a[href="#/tra-cuu?subject=2"]')
+ await click('.subject-reader .buttons a')
  await page.waitForURL(base+'tra-cuu?subject=2')
  await go('tra-cuu')
  assert.equal(await ev(()=>getComputedStyle(document.querySelector('main'),'::before').backgroundImage),'none')
@@ -532,11 +536,10 @@ async function portalFlows({page,go,$,click,ev}){
   await go()
   await page.evaluate(()=>document.fonts.ready)
   assert(await ev(()=>{
-   const route=document.querySelector('#flight-route')
-   const end=route.getPointAtLength(route.getTotalLength()).matrixTransform(route.getScreenCTM())
+   const scene=document.querySelector('.harbor-scene').getBoundingClientRect()
    const topics=document.querySelector('.topics .topic-tags')
    const form=document.querySelector('#search')
-   return end.x>0 && end.x<innerWidth && topics.scrollWidth<=topics.clientWidth+1 &&
+   return scene.left>=0 && scene.right<=innerWidth && topics.scrollWidth<=topics.clientWidth+1 &&
     (innerWidth>=768||form.querySelector('.primary').offsetWidth>=form.clientWidth-12)
   }),width+'px cover and subject shelf')
   if(width<768)await click('.mobile')
@@ -612,10 +615,204 @@ async function digitalPages({page,go,$,click,ev}){
  }
 }
 
+async function searchStation({page,go,click,ev}){
+ for(const width of [320,390,768,1024,1440]){
+  await page.setViewportSize({width,height:844})
+  await go()
+  await page.evaluate(()=>document.fonts.ready)
+  assert.equal(await page.locator('.hero #search').count(),0)
+  assert.equal(await page.locator('.hero [data-op=find]').count(),0)
+  assert.equal(await page.locator('#search').count(),1)
+  assert(await ev(()=>document.querySelector('.catalogue-search').getBoundingClientRect().top>=document.querySelector('.hero').getBoundingClientRect().bottom))
+  assert.equal(await ev(()=>document.documentElement.scrollWidth),width)
+  await click('.actions .find')
+  assert(await ev(()=>document.activeElement.matches('#search input[name=q]')))
+  assert(await ev(()=>{
+   const box=document.activeElement.getBoundingClientRect()
+   return box.top>=document.querySelector('.site-top').getBoundingClientRect().bottom&&box.bottom<innerHeight
+  }))
+  if(width<768){
+   assert(await page.locator('#search .choice').last().isHidden())
+   assert(await ev(()=>document.querySelector('#search .primary').offsetWidth>=document.querySelector('#search').clientWidth-12))
+   await click('.advanced')
+   assert(await page.locator('#advanced .choice:has([name=field]) summary').isVisible())
+   await page.keyboard.press('Escape')
+  }
+  await click('.categories [data-op="type:1"]')
+  assert.equal(await page.locator('#search input[name=type]').inputValue(),'1')
+  await page.locator('#search input[name=q]').fill('logistics')
+  await page.locator('#search input[name=q]').press('Enter')
+  await page.waitForSelector('.result-head')
+  assert.equal(await ev(()=>p.get('q')),'logistics')
+  assert.equal(await ev(()=>p.get('type')),'1')
+ }
+}
+
+async function subjectCabinet({page,go,click,ev}){
+ for(const width of [320,390,768,1024,1440]){
+  await page.setViewportSize({width,height:900})
+  await go()
+  await page.evaluate(()=>document.fonts.ready)
+  assert.equal(await page.locator('.topics .subject-shelf').count(),2)
+  assert.equal(await page.locator('.topics .subject-shelf').first().locator('a').count(),6)
+  assert.equal(await page.locator('.topics .subject-shelf').last().locator('a').count(),6)
+  assert(await ev(()=>{
+   const cabinet=document.querySelector('.subject-cabinet').getBoundingClientRect()
+   return cabinet.left>=0&&cabinet.right<=innerWidth&&[...document.querySelectorAll('.topics .topic-tags a')].every((a,i)=>{
+    const box=a.getBoundingClientRect()
+    return box.left>=cabinet.left&&box.right<=cabinet.right&&box.width>=24&&a.getAttribute('href')==='#/tra-cuu?subject='+(i+1)&&parseInt(a.querySelector('small').textContent)===books.filter(b=>b.subject===subjects[i+1]).length
+   })
+  }),width+'px subject cabinet')
+  await page.locator('.topics a[href="#/tra-cuu?subject=7"]').press('Enter')
+  assert(await page.locator('#modal').isVisible())
+  assert.equal(await page.locator('#dialog-title').textContent(),'Hàng hải')
+  assert.equal(await page.locator('.subject-reading-list .digital-row').count(),7)
+  assert.equal(await page.locator('[data-op="subject:7"]').getAttribute('aria-expanded'),'true')
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(()=>document.querySelector('[data-op="subject:7"]').getAttribute('aria-expanded')==='false')
+  assert(await ev(()=>document.activeElement.matches('[data-op="subject:7"]')))
+  await page.locator('[data-op="subject:7"]').press('Enter')
+  await click('.subject-reader .buttons a')
+  await page.waitForSelector('.result-head')
+  assert.equal(await ev(()=>p.get('subject')),'7')
+  assert(await page.locator('.listing .book').count()>0)
+ }
+ await go('tai-nguyen')
+ assert.equal(await page.locator('.inside .subject-shelf').count(),0)
+ assert.equal(await page.locator('.inside .topic-tags a').count(),12)
+}
+
+async function bookInteractions({ctx,page,go,click,ev}){
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await go()
+ const spine=page.locator('[data-op="subject:2"]')
+ await spine.hover()
+ await page.waitForFunction(()=>document.querySelector('[data-op="subject:2"]').getAnimations().every(a=>a.playState!=='running'))
+ assert.equal(await page.locator('.subject-jacket').count(),0)
+ assert.notEqual(await spine.evaluate(el=>getComputedStyle(el).transform),'none')
+ await click('[data-op="subject:2"]')
+ assert.equal(await page.locator('.subject-reading-list .digital-row').count(),7)
+ await page.waitForFunction(()=>document.querySelector('.book-opening').getAnimations().some(a=>a.animationName==='book-open-sequence'))
+ await page.waitForFunction(()=>!document.querySelector('.subject-reader-pages').inert)
+ await click('.subject-reading-list .quick-save')
+ await page.waitForFunction(()=>document.querySelector('.subject-reading-list .quick-save').getAttribute('aria-pressed')==='true')
+ assert.equal(await page.locator('.subject-reading-list .quick-save').first().getAttribute('aria-pressed'),'true')
+ await page.locator('.subject-reading-list .digital-row>a').first().click()
+ await page.waitForSelector('.detail')
+ await page.goBack()
+ await page.waitForSelector('.subject-cabinet')
+ await page.waitForFunction(()=>!restoring)
+ assert.equal(await page.locator('.subject-shelf .is-open').count(),0)
+ assert(await ev(()=>document.activeElement.matches('[data-op="subject:2"]')))
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await click('[data-op="subject:1"]')
+ assert.equal(await page.locator('.subject-reader-pages').evaluate(el=>el.getAnimations({subtree:true}).length),0)
+ await page.keyboard.press('Escape')
+ const touch=await ctx.browser().newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'})
+ try{
+  const phone=await touch.newPage(),errors=[]
+  phone.on('pageerror',e=>errors.push(e.message))
+  await phone.goto(base)
+  await phone.locator('[data-op="subject:7"]').scrollIntoViewIfNeeded()
+  await phone.locator('[data-op="subject:7"]').tap()
+  assert(await phone.locator('#modal').isVisible())
+  assert.equal(await phone.locator('#dialog-title').textContent(),'Hàng hải')
+  assert(await phone.locator('#modal').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await phone.locator('.subject-reading-list .digital-row>a').last().scrollIntoViewIfNeeded()
+  assert(await phone.locator('#modal>[class=heading] [data-op=close]').isVisible())
+  await phone.locator('#modal [data-op=close]').tap()
+  assert.equal(await phone.locator('#modal').isVisible(),false)
+  await phone.locator('[data-op="subject:7"]').tap()
+  await phone.locator('.subject-reading-list .digital-row>a').first().tap()
+  await phone.waitForSelector('.detail')
+  assert.deepEqual(errors,[])
+ }finally{await touch.close()}
+}
+
+async function pageTurning({page,go,click,ev}){
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await go()
+ await click('[data-op="subject:7"]')
+ assert(await ev(()=>document.querySelector('.subject-reader-pages').inert))
+ assert.equal(await page.locator('.book-leaf').count(),2)
+ const frames=await ev(()=>{
+  const reader=document.querySelector('.subject-reader'),leaf=reader.querySelector('.leaf-1')
+  const animations=reader.getAnimations({subtree:true})
+  animations.forEach(a=>a.pause())
+  return [0,700,1250].map(time=>{
+   animations.forEach(a=>a.currentTime=time)
+   const rect=leaf.getBoundingClientRect()
+   return {left:rect.left,width:rect.width,fold:getComputedStyle(leaf.querySelector('.book-leaf-fold')).transform,shadow:+getComputedStyle(reader.querySelector('.book-turn-shadow')).opacity,content:+getComputedStyle(reader.querySelector('.reader-summary')).opacity}
+  })
+ })
+ assert(frames[0].width>frames[1].width&&frames[2].width>frames[1].width,'paper narrows edge-on then opens to its back face')
+ assert(frames[0].left>frames[2].left,'paper crosses the spine from right to left')
+ assert.notEqual(frames[0].fold,frames[1].fold,'paper edge curls during the turn')
+ assert(frames[1].shadow>0&&frames[0].content===0&&frames[2].content>0)
+ await page.locator('.subject-reader').evaluate(el=>el.getAnimations({subtree:true}).forEach(a=>a.play()))
+ await page.waitForFunction(()=>!document.querySelector('.subject-reader-pages').inert)
+ assert.equal(await page.locator('.subject-reader.is-opening').count(),0)
+ assert.equal(await page.locator('.subject-reading-list .digital-row').count(),7)
+ await page.keyboard.press('Escape')
+ await click('[data-op="subject:2"]')
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.waitForFunction(()=>!document.querySelector('.subject-reader-pages').inert)
+ assert.equal(await page.locator('.book-opening').isVisible(),false)
+ await page.keyboard.press('Escape')
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await click('[data-op="subject:3"]')
+ await click('#modal [data-op=close]')
+ assert.equal(await page.locator('#modal').isVisible(),false)
+ await click('[data-op="subject:1"]')
+ await page.waitForFunction(()=>!document.querySelector('.subject-reader-pages').inert)
+ assert.equal(await page.locator('#dialog-title').textContent(),'Quản trị')
+ await page.keyboard.press('Escape')
+}
+
+async function discoveryOpening({ctx,page,go,click,ev}){
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ for(const group of [0,1,2,3]){
+  await go()
+  await click('[data-op="shelf:'+group+'"]')
+  const book=page.locator('.shelf .book>a').first(),href=await book.getAttribute('href'),op=await book.getAttribute('data-op')
+  const cover=await book.locator('img').getAttribute('src')
+  assert.equal(await book.getAttribute('aria-haspopup'),'dialog')
+  await book.click()
+  assert.equal(await page.locator('#dialog-title').textContent(),'Thông tin tài liệu')
+  assert.equal(await page.locator('.reader-real-cover img').getAttribute('src'),cover)
+  assert(await ev(()=>document.querySelector('.subject-reader-pages').inert))
+  await page.waitForFunction(()=>!document.querySelector('.subject-reader-pages').inert)
+  const id=Number(op.split(':')[1])
+  assert.equal(await page.locator('.reader-record h3').textContent(),await ev(()=>bookById.get(Number(document.querySelector('.discovery .book>a.is-open').dataset.op.split(':')[1])).title))
+  assert.equal(await page.locator('.subject-reader .buttons a').getAttribute('href'),href)
+  await click('.subject-reader .buttons a')
+  await page.waitForSelector('.detail')
+  assert.equal(await ev(()=>window.location.hash),'#/sach/'+id)
+  await page.goBack()
+  await page.waitForSelector('.subject-cabinet')
+  await page.waitForFunction(()=>!restoring)
+  assert.equal(await ev(()=>shelfGroup),group)
+  assert(await ev(()=>document.activeElement.matches('.shelf .book>a')))
+  assert.equal(await page.locator('.discovery .is-open').count(),0)
+ }
+ const touch=await ctx.browser().newContext({viewport:{width:320,height:740},isMobile:true,hasTouch:true,reducedMotion:'no-preference'})
+ try{
+  const phone=await touch.newPage(),errors=[]
+  phone.on('pageerror',e=>errors.push(e.message))
+  await phone.goto(base)
+  await phone.locator('.shelf .book>a').first().tap()
+  await phone.waitForFunction(()=>!document.querySelector('.subject-reader-pages').inert)
+  assert(await phone.locator('#modal').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await phone.locator('#modal [data-op=close]').tap()
+  assert.equal(await phone.locator('#modal').isVisible(),false)
+  assert.deepEqual(errors,[])
+ }finally{await touch.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({channel:'chrome'})
  try {
-  for(const test of [cleanSurfaces,digitalPages,searchAndSync,library,upgrade,homeScroll,paperFlight,motionPlayback,headerMenus,portalFlows,layout])await run(browser,test)
+  for(const test of [discoveryOpening,pageTurning,bookInteractions,subjectCabinet,searchStation,spatialLibrary,cleanSurfaces,digitalPages,searchAndSync,library,upgrade,homeScroll,motionPlayback,headerMenus,portalFlows,layout])await run(browser,test)
  } finally {
   await browser.close()
  }

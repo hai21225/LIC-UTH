@@ -70,11 +70,14 @@ const views=new Map()
 let viewKey='',shelfGroup=0,photoRequest=0,shelfObserver,restoring=false
 function rememberView(){
  if(restoring||!$('#main')?.querySelectorAll)return
+ const focused=$('.subject-shelf .is-open,.discovery .book>a.is-open')||document.activeElement?.closest('a')
+ const focus=focused?.getAttribute('href'),focusOp=focused?.dataset.op
+ resetOpenBooks()
  views.set(viewKey,{
   html:$('#main').innerHTML,
   fields:[...$('#main').querySelectorAll('input,textarea')].map(el=>[el.value,el.checked]),
   y:window.scrollY,x:$('.shelf')?.scrollLeft,slide,selectedCampus,shelfGroup,
-  focus:document.activeElement?.closest('a')?.getAttribute('href')
+  focus,focusOp
  })
 }
 function restoreView(view){
@@ -95,7 +98,7 @@ function restoreView(view){
   if($('.shelf')){$('.shelf').scrollLeft=view.x;bindShelf()}
   window.scrollTo(0,view.y)
   libraryMotion.init(false)
-  const focus=[...$('#main').querySelectorAll('a')].find(el=>el.getAttribute('href')===view.focus)
+  const focus=[...$('#main').querySelectorAll('a')].find(el=>el.getAttribute('href')===view.focus&&(!view.focusOp||el.dataset.op===view.focusOp))
   focus?.focus({preventScroll:true})
  })
 }
@@ -340,6 +343,8 @@ document.addEventListener('click',e=>{
  document.querySelectorAll('.picker[open]').forEach(el=>{if(!el.contains(target))el.open=false})
  if(target.closest('.skip')){e.preventDefault();$('#main').focus();return}
  const anchor=target.closest('a[href^="#/"]')
+ if(['subject','open-book'].includes(op)&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))return
+ if(anchor&&target.closest('.subject-reader'))$('#modal').close()
  if(anchor)rememberView()
  if(anchor && anchor.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();render();return}
  if(!op||control.getAttribute('aria-disabled')==='true')return
@@ -384,6 +389,17 @@ document.addEventListener('click',e=>{
   }
   break
  case 'advanced':advanced();break
+ case 'subject':case 'open-book':{
+  e.preventDefault()
+  const isSubject=op==='subject'
+  if(isSubject?!subjects[n]:!b)break
+  control.classList.add('is-open')
+  control.setAttribute('aria-expanded','true')
+  dialog(isSubject?esc(subjects[n]):'Thông tin tài liệu',isSubject?subjectReader(n):bookReader(b))
+  libraryMotion.openBook()
+  break
+ }
+ case 'motion':libraryMotion.toggleHarbor();break
  case 'close':$('#modal').close();break
  case 'branch':go('co-so/'+n);break
  case 'slide':if(n!==slide)showPhoto(n);break
@@ -550,6 +566,15 @@ document.addEventListener('focusin',e=>{
  if(e.relatedTarget||!$('.navgroup.open:hover'))closeMenus(e.target.closest('.navgroup'))
  document.querySelectorAll('.picker[open]').forEach(el=>{if(!el.contains(e.target))el.open=false})
 })
+function resetOpenBooks(){
+ document.querySelectorAll('.subject-shelf .is-open,.discovery .book>a.is-open').forEach(el=>{
+  el.classList.remove('is-open')
+  el.setAttribute('aria-expanded','false')
+ })
+}
+document.addEventListener('close',e=>{
+ if(e.target.id==='modal'&&!e.target.open)resetOpenBooks()
+},true)
 function updateScroll(){
  document.body.classList.toggle('pinned',window.scrollY>36)
  document.body.classList.toggle('show-top',window.scrollY>260)
