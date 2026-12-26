@@ -12,7 +12,7 @@ function listAssets(dir){
  return out
 }
 const assetFiles=new Set(listAssets('assets'))
-const src=['assets/icons.js','data.js','pages.js','motion.js','app.js'].map(name=>fs.readFileSync(name,'utf8')).join('\n')
+const src=['assets/icons.js','assets/illustrations.js','data.js','pages.js','motion.js','app.js'].map(name=>fs.readFileSync(name,'utf8')).join('\n')
 const classes=new Set()
 const sandbox = {URLSearchParams,console,localStorage:{getItem:()=>null},window:{addEventListener(){},scrollTo(){},scrollY:0},location:{hash:''},document:{addEventListener(){},body:{classList:{remove(){},toggle(k,on){if(on)classes.add(k);else classes.delete(k)}}},querySelector(k){return k==='#booking'?null:{style:{setProperty(){},removeProperty(){}},close(){},focus(){},textContent:''}}}}
 vm.createContext(sandbox)
@@ -64,11 +64,11 @@ assert(page('tra-cuu?field=4&q=27290').includes('1 tài liệu'))
 assert(page('tra-cuu?available=on').includes('23 tài liệu'))
 assert(page('sach/27265').includes('Hết sách'))
 assert(page('sach-moi').includes('24 tài liệu'))
-for(const [i,group] of vm.runInContext('types.slice(1)',sandbox).entries()){
+for(const [i,tab] of vm.runInContext('homeShelves',sandbox).entries()){
  const html=vm.runInContext('shelf('+i+')',sandbox)
  const ids=[...html.matchAll(/data-op="save:(\d+)"/g)].map(m=>+m[1])
- const expected=Array.from(vm.runInContext('books.filter(b=>b.type==='+ (i+1) +').map(b=>b.id)',sandbox))
- assert.deepEqual(ids.sort(),expected.sort(),group)
+ const expected=tab.ids?Array.from(tab.ids):Array.from(vm.runInContext(tab.digital?'digitalBooks.map(b=>b.id)':`books.filter(b=>b.subject===${JSON.stringify(tab.subject)}).map(b=>b.id)`,sandbox))
+ assert.deepEqual(ids.sort(),expected.sort(),tab.label)
 }
 assert(vm.runInContext('new Set(featuredBooks).size===24 && books.every(b=>b.type!==1 || b.opac)',sandbox))
 for(const b of vm.runInContext('printBooks',sandbox)){
@@ -115,7 +115,7 @@ for(const [path,list] of [['tin-tuc','stories'],['thong-bao','notices']]){
   assert(!sidebar.includes('#/'+path+'/'+entry.id+'"'))
   assert.equal((sidebar.match(/class="next-story"/g)||[]).length,3)
   assert(page(path).includes('#/'+path+'/'+entry.id))
-  if(page('').includes('#/'+path+'/'+entry.id))assert(entry.source.startsWith('lic.'),entry.id)
+  if(page('').includes('#/'+path+'/'+entry.id))assert(/^(lic\.)?ut\.edu\.vn\//.test(entry.source),entry.id)
  })
 }
 const archive=page('thong-bao')
@@ -184,8 +184,8 @@ assert(histHtml.includes('1991') && histHtml.includes('2021') && histHtml.includ
 const aboutHtml=page('gioi-thieu')
 assert(aboutHtml.includes('Bộ phận Thư viện & Học liệu') && aboutHtml.includes('Bộ phận Hạ tầng & Dịch vụ CNTT'))
 assert(!/0359039034|0945 789 894|0355159459|0989\.720\.549/.test(aboutHtml))
-assert(page('').includes('shortcut'))
-assert.equal((page('').match(/class="notice"/g)||[]).length,3)
+assert.equal((page('').match(/class="scene-pin /g)||[]).length,5)
+assert.equal((page('').match(/class="home-news-card"/g)||[]).length,2)
 assert(page('').includes('#/tin-tuc/hop-tac-thu-vien-bach-khoa-2025'))
 assert(page('ho-tro').includes('Mở tại Thư viện số'))
 for(const r of ['','tra-cuu','gioi-thieu','cong-tac-vien']){
@@ -216,12 +216,12 @@ for(const [i,c] of vm.runInContext('campuses',sandbox).entries()){
 assert.equal((bottom.match(/class="social-btn"/g)||[]).length,1)
 assert.equal((bottom.match(/href="mailto:/g)||[]).length,1)
 assert.equal((bottom.match(/href="tel:/g)||[]).length,1)
-assert(homeHtml.match(/class="search-prompts"[^]*?<\/div>/)[0].includes('href="#/kiem-tra"'))
+assert(homeHtml.match(/id="search-suggestions"[^]*?<\/div>/)[0].includes('href="#/kiem-tra"'))
 assert(!emptyRes.includes('name="sort"'))
 assert(emptyRes.indexOf('Xóa tìm kiếm')<emptyRes.indexOf('Dịch vụ liên quan'))
 for(const [name,,logo] of vm.runInContext('partners',sandbox)){
  assert(fs.existsSync('assets/'+logo),'assets/'+logo)
- assert(homeHtml.includes('assets/'+logo) && page('gioi-thieu').includes('assets/'+logo),name)
+ assert(page('gioi-thieu').includes('assets/'+logo),name)
 }
 for(const r of ['ho-tro-nghiep-vu','ho-tro-tu-van','lap-trinh-phan-mem','thu-vien-dien-tu','quan-tri-he-thong-thong-tin']){
  const h=page(r)

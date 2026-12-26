@@ -6,7 +6,7 @@ const iso=(d=0,start=new Date())=>{
 const dateText=s=>s.split('-').reverse().join('/')
 const nextOpen=()=>new Date(iso(1)+'T12:00').getDay()?iso(1):iso(2)
 const initial=()=>({loans:[{id:27286,due:iso(6)},{id:27280,due:iso(12)}],saved:[],holds:[],rooms:[],messages:[]})
-let route,id,p,slide=-1,selectedCampus=1,state=initial(),timer,memoryOnly=false
+let route,id,p,slide=-1,selectedCampus=0,state=initial(),timer,memoryOnly=false
 const validDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&iso(0,s+'T12:00')===s
 const validRecords={
  saved:id=>bookById.has(id),
@@ -70,7 +70,7 @@ const views=new Map()
 let viewKey='',shelfGroup=0,photoRequest=0,shelfObserver,restoring=false
 function rememberView(){
  if(restoring||!$('#main')?.querySelectorAll)return
- const focused=$('.subject-shelf .is-open,.discovery .book>a.is-open')||document.activeElement?.closest('a')
+ const focused=$('.subject-shelf .is-open,.discovery .book a.is-open')||document.activeElement?.closest('a')
  const focus=focused?.getAttribute('href'),focusOp=focused?.dataset.op
  resetOpenBooks()
  views.set(viewKey,{
@@ -87,8 +87,9 @@ function restoreView(view){
  slide=view.slide
  if(!route){
   selectedCampus=view.selectedCampus
-  $('#photo').innerHTML=campusPhoto(slide)
-  syncSlideDots()
+  if($('#photo')){$('#photo').innerHTML=campusPhoto(slide);syncSlideDots()}
+  $('.hero-banner')?.classList.remove('motion-outside')
+  if(view.y<=120)$('#hero-book-stage')?.classList.remove('is-book-departed')
  }
  shelfGroup=view.shelfGroup
  requestAnimationFrame(()=>{
@@ -121,7 +122,7 @@ function updateArrows(){
   const button=$('[data-op="'+op+'"]')
   button.setAttribute('aria-disabled',off)
  }
- const label=`${first+1}–${last+1} / ${cards.length} tài liệu`
+ const label=first===last?`${first+1} / ${cards.length} tài liệu`:`${first+1}–${last+1} / ${cards.length} tài liệu`
  if($('#shelf-position').textContent!==label)$('#shelf-position').textContent=label
 }
 function press(op,index){
@@ -154,7 +155,7 @@ function render(keepScroll=false){
  if((route==='thu-vien-so'&&p.get('type')==='1')||route==='sach-moi')p.delete('type')
  if(route==='thu-vien-so'||+p.get('type')>=2){p.delete('campus');p.delete('available')}
  $('#modal').close()
- document.body.classList.remove('expanded')
+ document.body.classList.remove('expanded','search-open')
  document.body.classList.toggle('homepage',!route)
  $('#header').innerHTML=header()
  document.querySelectorAll?.('#header .navgroup').forEach(bindMenuHover)
@@ -252,6 +253,18 @@ function bindMenuHover(group){
   },90)
  })
 }
+function setHeaderSearch(open){
+ const panel=$('#header-search-panel')
+ const trigger=$('[data-op="toggle-search"]')
+ if(!panel)return
+ panel.hidden=!open
+ document.body.classList.toggle('search-open',open)
+ trigger?.setAttribute('aria-expanded',String(open))
+ if(open){
+  libraryMotion.cancelFlight?.(true)
+  panel.querySelector('input[type=search]')?.focus()
+ }
+}
 function closeMenus(except){
  document.querySelectorAll('.navgroup.open').forEach(el=>{
   if(except!==el)setMenu(el,false)
@@ -271,7 +284,7 @@ function mobile(on){
 }
 function searchHint(){
  const form=$('#search')
- if(!form)return
+ if(!form||!form.elements.field)return
  const field=+form.elements.field.value,type=+form.elements.type?.value
  form.elements.q.placeholder=field?['','Nhập nhan đề…','Nhập tên tác giả…','Nhập chủ đề…','Nhập mã tài liệu…'][field]:['Tên sách, tác giả, mã…','Tên sách, tác giả, mã…','Tên giáo trình, tác giả, mã…','Tên luận văn, tác giả, mã…','Tên tạp chí, tác giả, mã…'][type||0]
 }
@@ -340,13 +353,32 @@ document.addEventListener('click',e=>{
  const [op,value]=control?.dataset.op.split(':')||[],n=Number(value),b=bookById.get(n)
  closeMenus(group)
  if(document.body.classList.contains('expanded')&&!target.closest('#nav,.mobile'))mobile(false)
+ if(document.body.classList.contains('search-open')&&!target.closest('#header-search-panel,[data-op="toggle-search"]'))setHeaderSearch(false)
  document.querySelectorAll('.picker[open]').forEach(el=>{if(!el.contains(target))el.open=false})
  if(target.closest('.skip')){e.preventDefault();$('#main').focus();return}
  const anchor=target.closest('a[href^="#/"]')
  if(['subject','open-book'].includes(op)&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))return
  if(anchor&&target.closest('.subject-reader'))$('#modal').close()
+ // Clicking the LIC home logo should always scroll cleanly to top without restoring stale scrolled views or killing hero animations.
+ if(anchor&&anchor.classList.contains('brand')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+  views.delete('')
+  views.delete('#/')
+  if(!route){
+   e.preventDefault()
+   libraryMotion.cancelFlight?.(true)
+   $('.hero-banner')?.classList.remove('motion-outside')
+   $('#main').focus({preventScroll:true})
+   window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+   return
+  }
+ }
  if(anchor)rememberView()
- if(anchor && anchor.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();render();return}
+ if(anchor && anchor.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+  e.preventDefault()
+  views.delete(location.hash)
+  render()
+  return
+ }
  if(!op||control.getAttribute('aria-disabled')==='true')return
  switch(op){
  case 'top':
@@ -379,8 +411,15 @@ document.addEventListener('click',e=>{
   if($('#booking'))updateSlots()
   break
  }
+ case 'toggle-search':{
+  const panel=$('#header-search-panel')
+  if(panel)setHeaderSearch(panel.hidden)
+  break
+ }
  case 'find':
-  if(!$('#search')){
+  if($('#header-search-panel')){
+   setHeaderSearch(true)
+  }else if(!$('#search')){
    window.addEventListener('hashchange',()=>$('#search input[type=search]')?.focus(),{once:true})
    go('tra-cuu')
   }else{
@@ -391,6 +430,7 @@ document.addEventListener('click',e=>{
  case 'advanced':advanced();break
  case 'subject':case 'open-book':{
   e.preventDefault()
+  libraryMotion.cancelFlight?.(false)
   const isSubject=op==='subject'
   if(isSubject?!subjects[n]:!b)break
   control.classList.add('is-open')
@@ -399,25 +439,18 @@ document.addEventListener('click',e=>{
   libraryMotion.openBook()
   break
  }
- case 'motion':libraryMotion.toggleHarbor();break
  case 'close':$('#modal').close();break
  case 'branch':go('co-so/'+n);break
- case 'slide':if(n!==slide)showPhoto(n);break
- case 'slide-prev':showPhoto(slide-1);break
- case 'slide-next':showPhoto(slide+1);break
- case 'explore':{
-  const section=$('.discovery')
-  section.focus({preventScroll:true})
-  section.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
-  break
- }
  case 'campus':
-  if(n!==slide)showPhoto(n)
   selectedCampus=n
-  press('campus',n)
-  $('#campus-panel').innerHTML=campusPanel(n)
-  libraryMotion.campus()
-  $('#search-suggestions').innerHTML=searchSuggestions($('#search [name=q]').value)
+  if(!route){
+   $('#campus-panel').innerHTML=homeCampusShowcase(n)
+   libraryMotion.campus()
+  }else{
+   press('campus',n)
+   $('#campus-panel').innerHTML=campusPanel(n)
+   libraryMotion.campus()
+  }
   break
  case 'shelf':{
   const previousHeight=libraryMotion.captureShelf()
@@ -425,15 +458,19 @@ document.addEventListener('click',e=>{
   press(op,n)
   $('.shelf').innerHTML=shelf(n)
   $('.shelf').scrollLeft=0
-  $('.discovery .more').href='#/'+shelfPath(n)
-  $('.discovery .more').innerHTML='Tất cả '+types[n+1].toLowerCase()+ic('ArrowRight',18)
-  $('#shelf-note').textContent=shelfNote(n)
+  const tab=homeShelves[n]||homeShelves[0]
+  if($('#shelf-topic-label'))$('#shelf-topic-label').textContent=tab.label
+  const moreLink=$('.discovery .more')
+  if(moreLink)moreLink.href='#/'+shelfPath(n)
+  if($('#shelf-note'))$('#shelf-note').textContent=shelfNote(n)
   updateArrows()
   libraryMotion.shelf(previousHeight)
   break
  }
  case 'back':case 'forth':{
   const el=$('.shelf')
+  if(!el||el.children.length<2)break
+  libraryMotion.cancelFlight?.(false)
   const step=el.children[1].offsetLeft-el.children[0].offsetLeft
   el.scrollBy({left:(op==='back'?-1:1)*step*Math.max(1,Math.floor(el.clientWidth/step)),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   break
@@ -533,12 +570,22 @@ document.addEventListener('submit',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('#modal').open&&!e.target.closest('input,textarea,select,[contenteditable]')){
   e.preventDefault()
-  const box=$('#search input[type=search]')
-  if(box){box.scrollIntoView({block:'center'});box.focus()}
-  else{
-   window.addEventListener('hashchange',()=>$('#search input[type=search]')?.focus(),{once:true})
-   go('tra-cuu')
+  if($('#header-search-panel')){
+   setHeaderSearch(true)
+  }else{
+   const box=$('#search input[type=search]')
+   if(box){box.scrollIntoView({block:'center'});box.focus()}
+   else{
+    window.addEventListener('hashchange',()=>$('#search input[type=search]')?.focus(),{once:true})
+    go('tra-cuu')
+   }
   }
+  return
+ }
+ if(e.key==='Escape'&&document.body.classList.contains('search-open')){
+  e.preventDefault()
+  setHeaderSearch(false)
+  $('[data-op="toggle-search"]')?.focus()
   return
  }
  if(e.key==='Escape'&&e.target.closest('#search'))e.target.blur()
@@ -567,7 +614,7 @@ document.addEventListener('focusin',e=>{
  document.querySelectorAll('.picker[open]').forEach(el=>{if(!el.contains(e.target))el.open=false})
 })
 function resetOpenBooks(){
- document.querySelectorAll('.subject-shelf .is-open,.discovery .book>a.is-open').forEach(el=>{
+ document.querySelectorAll('.subject-shelf .is-open,.discovery .book a.is-open').forEach(el=>{
   el.classList.remove('is-open')
   el.setAttribute('aria-expanded','false')
  })
