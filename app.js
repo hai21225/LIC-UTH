@@ -253,16 +253,31 @@ function bindMenuHover(group){
   },90)
  })
 }
+let searchSettleTimer
 function setHeaderSearch(open){
  const panel=$('#header-search-panel')
  const trigger=$('[data-op="toggle-search"]')
  if(!panel)return
- panel.hidden=!open
+ clearTimeout(searchSettleTimer)
  document.body.classList.toggle('search-open',open)
  trigger?.setAttribute('aria-expanded',String(open))
+ panel.setAttribute('aria-hidden',String(!open))
+ panel.inert=!open
  if(open){
   libraryMotion.cancelFlight?.(true)
-  panel.querySelector('input[type=search]')?.focus()
+  panel.classList.add('is-open')
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+   panel.classList.add('is-settled')
+  }else{
+   searchSettleTimer=setTimeout(()=>{
+    if(panel.classList.contains('is-open'))panel.classList.add('is-settled')
+   },330)
+  }
+  panel.querySelector('input[type=search]')?.focus({preventScroll:true})
+ }else{
+  panel.classList.remove('is-settled')
+  void panel.offsetHeight
+  panel.classList.remove('is-open')
  }
 }
 function closeMenus(except){
@@ -413,7 +428,7 @@ document.addEventListener('click',e=>{
  }
  case 'toggle-search':{
   const panel=$('#header-search-panel')
-  if(panel)setHeaderSearch(panel.hidden)
+  if(panel)setHeaderSearch(!panel.classList.contains('is-open'))
   break
  }
  case 'find':

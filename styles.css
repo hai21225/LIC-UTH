@@ -1288,7 +1288,7 @@ dialog:has(.subject-reader) #dialog-title{font:600 clamp(26px,3vw,36px)/1.2 var(
  border-color:var(--gold-soft);
  color:#FFFFFF;
 }
-.homepage:not(.pinned,.expanded) #header :focus-visible:not(.submenu *){
+.homepage:not(.pinned,.expanded) #header :focus-visible:not(.submenu *):not(.hero-searchbar input){
  outline:2px solid var(--uth-ribbon);
  outline-offset:2px;
 }
@@ -1297,19 +1297,55 @@ dialog:has(.subject-reader) #dialog-title{font:600 clamp(26px,3vw,36px)/1.2 var(
 .homepage .hero :focus-visible,
 .homepage .resources :focus-visible{outline-color:var(--uth-ribbon)}
 
-/* Header Expandable Search Drawer */
+/* Header Expandable Search Drawer — Absolute overlay so header never grows/flashes white; smooth drop-down & roll-up */
 .header-search-panel{
- background:var(--surface-dark);
+ position:absolute;
+ top:100%;
+ left:0;
+ right:0;
+ z-index:6;
+ background:rgba(0,66,69,.95);
+ backdrop-filter:blur(18px) saturate(160%);
+ -webkit-backdrop-filter:blur(18px) saturate(160%);
  border-top:1px solid rgba(255,255,255,.16);
  border-bottom:2px solid var(--brand);
- box-shadow:0 18px 36px rgba(0,48,50,.28);
+ box-shadow:0 18px 36px rgba(0,28,30,.32);
  padding:14px 0 16px;
+ transform-origin:top center;
+ transform:translateY(-20px);
+ opacity:0;
+ clip-path:inset(0 0 100% 0);
+ visibility:hidden;
+ pointer-events:none;
+ transition:transform 240ms cubic-bezier(.4,0,.2,1),opacity 190ms ease,clip-path 240ms cubic-bezier(.4,0,.2,1),visibility 0s linear 240ms;
 }
-.header-search-inner{display:grid;gap:10px}
+.header-search-panel.is-open{
+ transform:translateY(0);
+ opacity:1;
+ clip-path:inset(0 0 0 0);
+ visibility:visible;
+ pointer-events:auto;
+ transition:transform 320ms var(--motion-ease),opacity 230ms ease,clip-path 320ms var(--motion-ease),visibility 0s;
+}
+.header-search-panel.is-open.is-settled{clip-path:none}
+.header-search-inner{
+ display:grid;
+ gap:10px;
+ transform:translateY(-8px);
+ opacity:0;
+ transition:transform 210ms cubic-bezier(.4,0,.2,1),opacity 160ms ease;
+}
+.header-search-panel.is-open .header-search-inner{
+ transform:translateY(0);
+ opacity:1;
+ transition:transform 320ms var(--motion-ease) 40ms,opacity 220ms ease 40ms;
+}
+.header-search-panel:not(.is-settled) .search-suggestions{display:none!important}
 .header-search-panel .search-suggestions{
  border-radius:var(--radius);
  top:calc(100% + 44px);
  border-color:var(--line-strong);
+ animation:appear .16s ease-out;
 }
 .hero-searchbar{
  border:1px solid var(--line-strong);
@@ -1324,6 +1360,7 @@ dialog:has(.subject-reader) #dialog-title{font:600 clamp(26px,3vw,36px)/1.2 var(
 }
 .hero-searchbar .search-icon{color:var(--deep);display:inline-flex;flex-shrink:0}
 .hero-searchbar input[type=search]{padding:0 6px;height:44px;font-size:15.5px;color:var(--ink)}
+.homepage #header .hero-searchbar input[type=search]:focus-visible{outline:none}
 .hero-searchbar .primary{
  height:42px;
  min-height:42px;
@@ -2528,6 +2565,7 @@ footer{position:relative;overflow:clip;background:var(--deep-abyss)}
  }
  .pin-borrow:hover,.pin-borrow:focus-visible{transform:translateY(-1px)}
  .header-search-panel{padding:12px 0 14px}
+ .header-search-panel .search-suggestions{top:calc(100% + 10px)}
  .hero-searchbar{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;padding:6px 6px 6px 10px;gap:6px}
  .hero-searchbar input[type=search]{font-size:16px;height:44px;grid-column:2}
  .hero-searchbar .primary{width:100%;grid-column:1/-1;height:44px}
@@ -2586,6 +2624,8 @@ footer{position:relative;overflow:clip;background:var(--deep-abyss)}
  .hero-book-stage,
  .hero-book-stage *{animation:none!important;transition:none!important}
  .popup-book-root{transform:none!important}
+ .header-search-panel,
+ .header-search-inner{transition:none!important;transform:none!important;clip-path:none!important}
  .homepage .discovery .shelf .shelf-book:is(:hover,:focus-within) .cover{transform:none}
  .homepage .discovery .shelf .shelf-book:is(:hover,:focus-within) .shelf-book-stage>a:after{transform:none;opacity:1}
 }
